@@ -63,15 +63,16 @@ export function AdminSidebar() {
         <SidebarMenu>
           {menuItems.map((item) => (
             <SidebarMenuItem key={item.href}>
-              <Link href={item.href} legacyBehavior passHref>
-                <SidebarMenuButton
-                  isActive={pathname === item.href}
-                  tooltip={{ children: item.label, side: 'right' }}
-                >
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === item.href}
+                tooltip={{ children: item.label, side: 'right' }}
+              >
+                <Link href={item.href}>
                   <item.icon />
                   <span>{item.label}</span>
-                </SidebarMenuButton>
-              </Link>
+                </Link>
+              </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
@@ -79,12 +80,12 @@ export function AdminSidebar() {
       <SidebarFooter>
          <SidebarMenu>
              <SidebarMenuItem>
-                <Link href="/" legacyBehavior passHref>
-                    <SidebarMenuButton tooltip={{ children: 'Logout', side: 'right' }}>
+                <SidebarMenuButton asChild tooltip={{ children: 'Logout', side: 'right' }}>
+                    <Link href="/">
                         <LogOut />
                         <span>Logout</span>
-                    </SidebarMenuButton>
-                </Link>
+                    </Link>
+                </SidebarMenuButton>
              </SidebarMenuItem>
          </SidebarMenu>
       </SidebarFooter>
