@@ -31,7 +31,7 @@ const registerSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
   student_id: z.string().startsWith('bca25', { message: 'Student ID must start with "bca25".' }),
   password: z.string().refine((val) => val === 'vcputtur', {
-    message: 'Password must be "vcputtur".',
+    message: 'Invalid password.',
   }),
 });
 
@@ -120,7 +120,7 @@ export default function RegisterPage() {
                         <Input type="password" placeholder="••••••••" {...field} />
                       </FormControl>
                       <FormDescription>
-                        The password for all students is &quot;vcputtur&quot;.
+                        Please enter the password provided by the institution.
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
