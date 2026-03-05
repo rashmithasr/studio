@@ -60,6 +60,12 @@ export default function StudentLoginPage() {
               </div>
             </form>
             <div className="mt-4 text-center text-sm">
+              Don&apos;t have an account?{' '}
+              <Link href="/register" className="underline text-primary">
+                Register
+              </Link>
+            </div>
+            <div className="mt-2 text-center text-sm">
               Admin?{' '}
               <Link href="/admin/login" className="underline text-primary">
                 Login here

@@ -28,7 +28,7 @@ export default function Home() {
               Cast your vote, view candidates, and participate in the election.
             </p>
             <Button asChild className="w-full" size="lg">
-              <Link href="/login">Student Login</Link>
+              <Link href="/register">Register to Vote</Link>
             </Button>
           </CardContent>
         </Card>

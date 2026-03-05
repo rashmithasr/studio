@@ -162,6 +162,23 @@ export const getStudent = async (studentId: string): Promise<User | undefined> =
   return Promise.resolve(users.find(u => u.student_id === studentId && u.role === 'student'));
 }
 
+export const registerStudent = async (newStudentData: {name: string, student_id: string, password?: string}): Promise<User> => {
+    if (users.some(u => u.student_id === newStudentData.student_id)) {
+        throw new Error('A user with this Student ID already exists.');
+    }
+    
+    const student: User = {
+        id: `user-${Date.now()}`,
+        name: newStudentData.name,
+        student_id: newStudentData.student_id,
+        role: 'student',
+        has_voted: false,
+    };
+    // NOTE: Password is not stored in this mock implementation.
+    users.push(student);
+    return Promise.resolve(student);
+};
+
 export const resetElection = async (): Promise<{ success: boolean }> => {
     candidates.forEach(c => c.votes = 0);
     users.forEach(u => u.has_voted = false);
