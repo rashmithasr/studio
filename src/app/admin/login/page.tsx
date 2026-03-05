@@ -45,9 +45,9 @@ export default function AdminLoginPage() {
                   <Input
                     id="username"
                     type="text"
-                    placeholder="admin"
+                    placeholder="Rakshitha"
                     required
-                    defaultValue="admin"
+                    defaultValue="Rakshitha"
                   />
                 </div>
                 <div className="grid gap-2">
