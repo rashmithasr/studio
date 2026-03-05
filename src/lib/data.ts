@@ -80,9 +80,9 @@ let positions: Position[] = [
 
 let electionSettings: Election = {
   id: 'election-1',
-  title: 'Spring Semester 2024 Election',
+  title: 'General Election',
   start_date: new Date('2024-08-01T09:00:00'),
-  end_date: new Date('2024-08-15T17:00:00'),
+  end_date: new Date('2027-12-31T17:00:00'),
   is_active: true,
 };
 
