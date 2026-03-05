@@ -52,7 +52,7 @@ export default function AdminLoginPage() {
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="password">Password</Label>
-                  <Input id="password" type="password" required defaultValue="password" />
+                  <Input id="password" type="password" required defaultValue="200525" />
                 </div>
                 <Button type="submit" className="w-full mt-2">
                   Login
