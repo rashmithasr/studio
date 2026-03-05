@@ -28,6 +28,8 @@ export default function StudentLoginPage() {
       // In a real app, you'd perform more robust authentication here.
       // For this demo, we'll just navigate to the dashboard.
       router.push('/dashboard');
+    } else if (password !== 'vcputtur') {
+      setError('Invalid password');
     } else {
       setError('Invalid Student ID or password.');
     }
