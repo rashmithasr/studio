@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -13,15 +14,23 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Logo from '@/components/app/Logo';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 export default function StudentLoginPage() {
   const router = useRouter();
+  const [studentId, setStudentId] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real app, you'd perform authentication here.
-    // For this demo, we'll just navigate to the dashboard.
-    router.push('/dashboard');
+    if (studentId.startsWith('bca25') && password === 'vcputtur') {
+      // In a real app, you'd perform more robust authentication here.
+      // For this demo, we'll just navigate to the dashboard.
+      router.push('/dashboard');
+    } else {
+      setError('Invalid Student ID or password.');
+    }
   };
 
   return (
@@ -40,19 +49,32 @@ export default function StudentLoginPage() {
           <CardContent>
             <form onSubmit={handleLogin}>
               <div className="grid gap-4">
+                {error && (
+                  <Alert variant="destructive">
+                    <AlertDescription>{error}</AlertDescription>
+                  </Alert>
+                )}
                 <div className="grid gap-2">
                   <Label htmlFor="student-id">Student ID</Label>
                   <Input
                     id="student-id"
                     type="text"
-                    placeholder="e.g., S12345"
+                    placeholder="e.g., bca2501"
                     required
-                    defaultValue="S12345"
+                    value={studentId}
+                    onChange={(e) => setStudentId(e.target.value)}
                   />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="password">Password</Label>
-                  <Input id="password" type="password" required defaultValue="password" />
+                  <Input
+                    id="password"
+                    type="password"
+                    required
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
                 </div>
                 <Button type="submit" className="w-full mt-2">
                   Login to Vote

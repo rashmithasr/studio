@@ -42,7 +42,7 @@ export default function StudentDashboard() {
       try {
         const [candidatesData, studentData, settingsData] = await Promise.all([
           getActiveCandidates(),
-          getStudent('S12345'), // Mock student ID
+          getStudent('bca2501'), // Mock student ID
           getElectionSettings(),
         ]);
         setCandidates(candidatesData);

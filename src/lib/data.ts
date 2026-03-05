@@ -57,7 +57,7 @@ let candidates: Candidate[] = [
 let users: User[] = [
   {
     id: 'user-1',
-    student_id: 'S12345',
+    student_id: 'bca2501',
     name: 'Test Student',
     role: 'student',
     has_voted: false,

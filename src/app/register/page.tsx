@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -28,8 +29,10 @@ import { registerStudent } from '@/lib/data';
 
 const registerSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
-  student_id: z.string().min(3, { message: 'Student ID must be at least 3 characters.' }),
-  password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
+  student_id: z.string().startsWith('bca25', { message: 'Student ID must start with "bca25".' }),
+  password: z.string().refine((val) => val === 'vcputtur', {
+    message: 'Password must be "vcputtur".',
+  }),
 });
 
 export default function RegisterPage() {
@@ -98,8 +101,11 @@ export default function RegisterPage() {
                     <FormItem>
                       <FormLabel>Student ID</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., S12345" {...field} />
+                        <Input placeholder="e.g., bca2501" {...field} />
                       </FormControl>
+                      <FormDescription>
+                        Your student ID must start with &quot;bca25&quot;.
+                      </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -113,6 +119,9 @@ export default function RegisterPage() {
                       <FormControl>
                         <Input type="password" placeholder="••••••••" {...field} />
                       </FormControl>
+                      <FormDescription>
+                        The password for all students is &quot;vcputtur&quot;.
+                      </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
