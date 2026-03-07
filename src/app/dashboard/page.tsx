@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   getActiveCandidates,
   getStudent,
@@ -39,19 +40,31 @@ export default function StudentDashboard() {
   const [isConfirming, setIsConfirming] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
+  const router = useRouter();
 
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
       try {
+        const studentId = localStorage.getItem('student_id');
+        if (!studentId) {
+          router.push('/login');
+          return;
+        }
+
         const [candidatesData, studentData, settingsData, positionsData] = await Promise.all([
           getActiveCandidates(),
-          getStudent('bca2501'), // Mock student ID
+          getStudent(studentId),
           getElectionSettings(),
           getPositions(),
         ]);
         setCandidates(candidatesData);
         setStudent(studentData || null);
+        if (!studentData) {
+            localStorage.removeItem('student_id');
+            router.push('/login');
+            return;
+        }
         setElectionSettings(settingsData);
         setPositions(positionsData);
       } catch (error) {
@@ -65,7 +78,7 @@ export default function StudentDashboard() {
       }
     };
     fetchData();
-  }, [toast]);
+  }, [toast, router]);
   
   const now = new Date();
   const isVotingActive = electionSettings ? now >= electionSettings.start_date && now <= electionSettings.end_date : false;

@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Logo from '@/components/app/Logo';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { getStudent } from '@/lib/data';
 
 export default function StudentLoginPage() {
   const router = useRouter();
@@ -22,11 +23,15 @@ export default function StudentLoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (studentId.startsWith('bca25') && password === 'vcputtur') {
-      // In a real app, you'd perform more robust authentication here.
-      // For this demo, we'll just navigate to the dashboard.
+    setError('');
+
+    const user = await getStudent(studentId);
+
+    if (user && password === 'vcputtur') {
+      // In a real app, you'd use a more secure session management.
+      localStorage.setItem('student_id', studentId);
       router.push('/dashboard');
     } else if (password !== 'vcputtur') {
       setError('Invalid password');

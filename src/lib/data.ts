@@ -81,16 +81,24 @@ let candidates: Candidate[] = [
   },
 ];
 
+const generateMockStudents = (): User[] => {
+    const students: User[] = [];
+    for (let i = 1; i <= 50; i++) {
+        students.push({
+            id: `user-student-${i}`,
+            student_id: `bca25${i.toString().padStart(2, '0')}`,
+            name: `Student User ${i}`,
+            role: 'student',
+            has_voted: false,
+        });
+    }
+    return students;
+};
+
 let users: User[] = [
+  ...generateMockStudents(),
   {
-    id: 'user-1',
-    student_id: 'bca2501',
-    name: 'Test Student',
-    role: 'student',
-    has_voted: false,
-  },
-  {
-    id: 'user-2',
+    id: 'user-admin',
     student_id: 'admin',
     name: 'Admin User',
     role: 'admin',
@@ -194,6 +202,10 @@ export const castVote = async (studentId: string, candidateIds: string[]): Promi
 export const getStudent = async (studentId: string): Promise<User | undefined> => {
   return Promise.resolve(users.find(u => u.student_id === studentId && u.role === 'student'));
 }
+
+export const getTotalRegisteredVoters = async (): Promise<number> => {
+    return Promise.resolve(users.filter(u => u.role === 'student').length);
+};
 
 export const registerStudent = async (newStudentData: {name: string, student_id: string, password?: string}): Promise<User> => {
     if (users.some(u => u.student_id === newStudentData.student_id)) {

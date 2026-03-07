@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { generateElectionReport } from '@/ai/flows/generate-election-report-flow';
-import { getCandidates, getElectionSettings } from '@/lib/data';
+import { getCandidates, getElectionSettings, getTotalRegisteredVoters } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -21,7 +21,7 @@ export default function ReportPage() {
       const candidates = await getCandidates();
       const settings = await getElectionSettings();
       const totalVotesCast = candidates.reduce((sum, c) => sum + c.votes, 0);
-      const totalRegisteredVoters = 2000; // Mock data
+      const totalRegisteredVoters = await getTotalRegisteredVoters();
       const participationRate =
         totalRegisteredVoters > 0
           ? parseFloat(((totalVotesCast / totalRegisteredVoters) * 100).toFixed(1))

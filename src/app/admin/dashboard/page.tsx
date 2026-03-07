@@ -1,4 +1,4 @@
-import { getCandidates, getElectionSettings } from '@/lib/data';
+import { getCandidates, getElectionSettings, getTotalRegisteredVoters } from '@/lib/data';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, Vote, CheckSquare, Clock } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
@@ -6,9 +6,9 @@ import { formatDistanceToNow } from 'date-fns';
 export default async function AdminDashboardPage() {
   const candidates = await getCandidates();
   const settings = await getElectionSettings();
+  const totalRegisteredVoters = await getTotalRegisteredVoters();
 
   const totalVotes = candidates.reduce((sum, c) => sum + c.votes, 0);
-  const totalRegisteredVoters = 2000; // Mock data
   const participationRate =
     totalRegisteredVoters > 0
       ? ((totalVotes / totalRegisteredVoters) * 100).toFixed(1)
