@@ -1,33 +1,43 @@
 import Image from 'next/image';
-import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
-  CardFooter,
   CardHeader,
   CardTitle,
   CardDescription
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import type { Candidate } from '@/lib/types';
-import { Vote } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { CheckCircle } from 'lucide-react';
 
 interface CandidateCardProps {
   candidate: Candidate;
-  onVote: (candidate: Candidate) => void;
+  onSelect: () => void;
+  isSelected: boolean;
   hasVoted: boolean;
   isVotingActive: boolean;
 }
 
 export default function CandidateCard({
   candidate,
-  onVote,
+  onSelect,
+  isSelected,
   hasVoted,
   isVotingActive
 }: CandidateCardProps) {
+  const canVote = isVotingActive && !hasVoted;
+
   return (
-    <Card className="flex flex-col overflow-hidden transition-shadow duration-300 hover:shadow-lg">
-      <CardHeader className="p-0">
+    <Card 
+      className={cn(
+        "flex flex-col overflow-hidden transition-all duration-300",
+        canVote && "cursor-pointer hover:shadow-lg hover:-translate-y-1",
+        isSelected && "ring-2 ring-primary shadow-lg"
+      )}
+      onClick={() => canVote && onSelect()}
+    >
+      <CardHeader className="p-0 relative">
         <div className="relative h-56 w-full">
           <Image
             src={candidate.photo_url}
@@ -37,6 +47,11 @@ export default function CandidateCard({
             className="object-cover"
             data-ai-hint="person portrait"
           />
+           {isSelected && (
+            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+              <CheckCircle className="h-16 w-16 text-white" />
+            </div>
+          )}
         </div>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col p-4">
@@ -46,16 +61,6 @@ export default function CandidateCard({
           {candidate.manifesto}
         </CardDescription>
       </CardContent>
-      <CardFooter className="p-4 pt-0">
-        <Button
-          className="w-full"
-          onClick={() => onVote(candidate)}
-          disabled={hasVoted || !isVotingActive}
-        >
-          <Vote className="mr-2 h-4 w-4" />
-          Vote for {candidate.name}
-        </Button>
-      </CardFooter>
     </Card>
   );
 }

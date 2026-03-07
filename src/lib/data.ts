@@ -170,20 +170,26 @@ export const updateElectionSettings = async (settings: Election): Promise<Electi
     return Promise.resolve(electionSettings);
 }
 
-export const castVote = async (studentId: string, candidateId: string): Promise<{ success: boolean }> => {
-  const user = users.find(u => u.student_id === studentId);
-  if (!user || user.has_voted) {
-    return Promise.resolve({ success: false });
-  }
-
-  const candidate = candidates.find(c => c.id === candidateId);
-  if (candidate) {
-    candidate.votes += 1;
+export const castVote = async (studentId: string, candidateIds: string[]): Promise<{ success: boolean, message?: string }> => {
+    const user = users.find(u => u.student_id === studentId);
+    if (!user) {
+      return Promise.resolve({ success: false, message: 'Student not found.' });
+    }
+    if (user.has_voted) {
+      return Promise.resolve({ success: false, message: 'You have already voted.' });
+    }
+  
+    // In a real app, we'd do this in a transaction
+    candidateIds.forEach(candidateId => {
+        const candidate = candidates.find(c => c.id === candidateId);
+        if (candidate) {
+          candidate.votes += 1;
+        }
+    });
+    
     user.has_voted = true;
     return Promise.resolve({ success: true });
-  }
-  return Promise.resolve({ success: false });
-};
+  };
 
 export const getStudent = async (studentId: string): Promise<User | undefined> => {
   return Promise.resolve(users.find(u => u.student_id === studentId && u.role === 'student'));

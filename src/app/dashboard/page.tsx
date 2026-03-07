@@ -1,14 +1,15 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import {
   getActiveCandidates,
   getStudent,
   castVote as apiCastVote,
   getElectionSettings,
+  getPositions,
 } from '@/lib/data';
-import type { Candidate, User, Election } from '@/lib/types';
+import type { Candidate, User, Election, Position } from '@/lib/types';
 import CandidateCard from '@/components/app/CandidateCard';
 import {
   AlertDialog,
@@ -27,12 +28,15 @@ import { Info, CheckCircle, Clock, Vote } from 'lucide-react';
 import Logo from '@/components/app/Logo';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { format } from 'date-fns';
+import { Button } from '@/components/ui/button';
 
 export default function StudentDashboard() {
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [student, setStudent] = useState<User | null>(null);
   const [electionSettings, setElectionSettings] = useState<Election | null>(null);
-  const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null);
+  const [positions, setPositions] = useState<Position[]>([]);
+  const [selectedCandidates, setSelectedCandidates] = useState<Record<string, string>>({});
+  const [isConfirming, setIsConfirming] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
@@ -40,14 +44,16 @@ export default function StudentDashboard() {
     const fetchData = async () => {
       setIsLoading(true);
       try {
-        const [candidatesData, studentData, settingsData] = await Promise.all([
+        const [candidatesData, studentData, settingsData, positionsData] = await Promise.all([
           getActiveCandidates(),
           getStudent('bca2501'), // Mock student ID
           getElectionSettings(),
+          getPositions(),
         ]);
         setCandidates(candidatesData);
         setStudent(studentData || null);
         setElectionSettings(settingsData);
+        setPositions(positionsData);
       } catch (error) {
         toast({
           title: 'Error',
@@ -64,44 +70,61 @@ export default function StudentDashboard() {
   const now = new Date();
   const isVotingActive = electionSettings ? now >= electionSettings.start_date && now <= electionSettings.end_date : false;
 
-  const handleVoteClick = (candidate: Candidate) => {
-    if (student?.has_voted) {
-      toast({
-        title: 'Already Voted',
-        description: 'You can only vote once per election.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    setSelectedCandidate(candidate);
+  const candidatesByPosition = useMemo(() => {
+    if (!candidates) return {};
+    return candidates.reduce((acc, candidate) => {
+        (acc[candidate.position] = acc[candidate.position] || []).push(candidate);
+        return acc;
+    }, {} as Record<string, Candidate[]>);
+  }, [candidates]);
+  
+  const handleSelectCandidate = (position: string, candidateId: string) => {
+    setSelectedCandidates(prev => ({
+        ...prev,
+        [position]: candidateId,
+    }));
   };
-
+  
+  const handleSubmitVotes = () => {
+    if (Object.keys(selectedCandidates).length < positions.length) {
+        toast({
+            title: 'Incomplete Vote',
+            description: 'Please select one candidate for each position.',
+            variant: 'destructive',
+        });
+        return;
+    }
+    setIsConfirming(true);
+  };
+  
   const handleConfirmVote = async () => {
-    if (!selectedCandidate || !student) return;
+    if (!student) return;
 
-    const result = await apiCastVote(student.student_id, selectedCandidate.id);
+    const candidateIds = Object.values(selectedCandidates);
+    const result = await apiCastVote(student.student_id, candidateIds);
 
     if (result.success) {
       setStudent({ ...student, has_voted: true });
       toast({
         title: 'Vote Cast Successfully!',
-        description: `You have voted for ${selectedCandidate.name}.`,
+        description: `Your votes have been recorded.`,
       });
     } else {
       toast({
         title: 'Voting Failed',
-        description: 'There was an error casting your vote. Please try again.',
+        description: result.message || 'There was an error casting your vote. Please try again.',
         variant: 'destructive',
       });
     }
-    setSelectedCandidate(null);
+    setIsConfirming(false);
   };
+
 
   const renderContent = () => {
     if (isLoading) {
       return (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
+          {Array.from({ length: 8 }).map((_, i) => (
              <div key={i} className="flex flex-col space-y-3">
               <Skeleton className="h-[224px] w-full rounded-xl" />
               <div className="space-y-2">
@@ -155,17 +178,38 @@ export default function StudentDashboard() {
     }
 
     return (
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {candidates.map((candidate) => (
-          <CandidateCard
-            key={candidate.id}
-            candidate={candidate}
-            onVote={handleVoteClick}
-            hasVoted={student?.has_voted ?? false}
-            isVotingActive={isVotingActive}
-          />
-        ))}
-      </div>
+      <>
+        <div className="space-y-12">
+          {positions.map((position) => (
+            <div key={position.id}>
+              <h3 className="text-2xl font-bold tracking-tight mb-4">{position.title}</h3>
+              {candidatesByPosition[position.title] ? (
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {candidatesByPosition[position.title].map((candidate) => (
+                    <CandidateCard
+                      key={candidate.id}
+                      candidate={candidate}
+                      isSelected={selectedCandidates[candidate.position] === candidate.id}
+                      onSelect={() => handleSelectCandidate(candidate.position, candidate.id)}
+                      hasVoted={student?.has_voted ?? false}
+                      isVotingActive={isVotingActive}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <p className="text-muted-foreground">No candidates for this position.</p>
+              )}
+            </div>
+          ))}
+        </div>
+        
+        <div className="mt-12 flex justify-center">
+            <Button size="lg" onClick={handleSubmitVotes} disabled={!isVotingActive || student?.has_voted}>
+                <Vote className="mr-2 h-5 w-5" />
+                Submit Your Votes
+            </Button>
+        </div>
+      </>
     );
   };
 
@@ -192,7 +236,7 @@ export default function StudentDashboard() {
             <div className="text-center mb-8">
                 <h2 className="text-3xl font-bold tracking-tight">{electionSettings?.title}</h2>
                 <p className="text-muted-foreground mt-2">
-                    { isVotingActive ? 'Select a candidate and cast your vote.' : 'The voting period is currently not active.'}
+                    { isVotingActive ? 'Select one candidate for each position and cast your vote.' : 'The voting period is currently not active.'}
                 </p>
                  {electionSettings && <p className="text-sm text-accent mt-1">Voting ends: {format(electionSettings.end_date, "PPP p")}</p>}
             </div>
@@ -201,24 +245,20 @@ export default function StudentDashboard() {
       </div>
 
       <AlertDialog
-        open={!!selectedCandidate}
-        onOpenChange={() => setSelectedCandidate(null)}
+        open={isConfirming}
+        onOpenChange={() => setIsConfirming(false)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirm Your Vote</AlertDialogTitle>
+            <AlertDialogTitle>Confirm Your Votes</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to vote for{' '}
-              <span className="font-semibold text-foreground">
-                {selectedCandidate?.name}
-              </span>
-              ? This action cannot be undone.
+              Are you sure you want to submit your votes? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleConfirmVote}>
-              Confirm Vote
+              Confirm Votes
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
