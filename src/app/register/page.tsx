@@ -101,7 +101,7 @@ export default function RegisterPage() {
                     <FormItem>
                       <FormLabel>Student ID</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., bca2501" {...field} />
+                        <Input placeholder="e.g., bca25001" {...field} />
                       </FormControl>
                       <FormDescription>
                         Your student ID must start with &quot;bca25&quot;.

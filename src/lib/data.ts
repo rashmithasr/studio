@@ -81,22 +81,45 @@ let candidates: Candidate[] = [
   },
 ];
 
-const generateMockStudents = (): User[] => {
-    const students: User[] = [];
-    for (let i = 1; i <= 50; i++) {
-        students.push({
-            id: `user-student-${i}`,
-            student_id: `bca25${i.toString().padStart(2, '0')}`,
-            name: `Student User ${i}`,
-            role: 'student',
-            has_voted: false,
-        });
-    }
-    return students;
-};
+const studentData = [
+    { name: 'Sinchana', student_id: 'bca25001' },
+    { name: 'Chetana', student_id: 'bca25002' },
+    { name: 'Rashmita', student_id: 'bca25003' },
+    { name: 'Rakshitha', student_id: 'bca25004' },
+    { name: 'Disha', student_id: 'bca25005' },
+    { name: 'Neeksha', student_id: 'bca25006' },
+    { name: 'Ashika', student_id: 'bca25007' },
+    { name: 'Ashwitha', student_id: 'bca25008' },
+    { name: 'Shashank', student_id: 'bca25009' },
+    { name: 'Sathwik', student_id: 'bca25010' },
+    { name: 'Tejas', student_id: 'bca25011' },
+    { name: 'Lohith', student_id: 'bca25012' },
+    { name: 'Pranam', student_id: 'bca25013' },
+    { name: 'Prathiksha', student_id: 'bca25014' },
+    { name: 'Raksha', student_id: 'bca25015' },
+    { name: 'Moksha', student_id: 'bca25016' },
+    { name: 'Yajna', student_id: 'bca25017' },
+    { name: 'Vishal', student_id: 'bca25018' },
+    { name: 'Vikyath', student_id: 'bca25019' },
+    { name: 'Puneeth', student_id: 'bca25020' },
+    { name: 'Kushith', student_id: 'bca25021' },
+    { name: 'Prajna', student_id: 'bca25022' },
+    { name: 'Deena', student_id: 'bca25023' },
+    { name: 'Deepika', student_id: 'bca25024' },
+    { name: 'Bhakthi', student_id: 'bca25025' },
+];
+
+const mockStudents: User[] = studentData.map((student, index) => ({
+    id: `user-student-${index + 1}`,
+    student_id: student.student_id,
+    name: student.name,
+    role: 'student',
+    has_voted: false,
+}));
+
 
 let users: User[] = [
-  ...generateMockStudents(),
+  ...mockStudents,
   {
     id: 'user-admin',
     student_id: 'admin',
@@ -212,6 +235,14 @@ export const registerStudent = async (newStudentData: {name: string, student_id:
         throw new Error('A user with this Student ID already exists.');
     }
     
+    const studentData = users.find(u => u.student_id === newStudentData.student_id);
+
+    if (!studentData) {
+        throw new Error('This Student ID is not eligible to register.');
+    }
+    
+    // In a real app, you would update the existing "placeholder" user record
+    // with the name provided during registration. For this mock, we'll just check existence.
     const student: User = {
         id: `user-${Date.now()}`,
         name: newStudentData.name,
@@ -219,9 +250,32 @@ export const registerStudent = async (newStudentData: {name: string, student_id:
         role: 'student',
         has_voted: false,
     };
-    // NOTE: Password is not stored in this mock implementation.
-    users.push(student);
-    return Promise.resolve(student);
+    
+    // This is a mock, so we just check if it exists in our pre-defined list
+    const preExistingStudent = mockStudents.find(s => s.student_id === newStudentData.student_id);
+    if (!preExistingStudent) {
+        throw new Error('This Student ID is not eligible for this election.');
+    }
+
+    if (users.some(u => u.student_id === newStudentData.student_id && u.name !== 'Placeholder')) {
+        throw new Error('This student ID has already been registered.');
+    }
+
+    const newUser: User = {
+        ...preExistingStudent,
+        id: `user-reg-${Date.now()}`,
+        name: newStudentData.name,
+    };
+
+    // Replace placeholder if it exists, or just add
+    const existingIndex = users.findIndex(u => u.student_id === newStudentData.student_id);
+    if (existingIndex > -1) {
+        users[existingIndex] = newUser;
+    } else {
+        users.push(newUser);
+    }
+    
+    return Promise.resolve(newUser);
 };
 
 export const resetElection = async (): Promise<{ success: boolean }> => {

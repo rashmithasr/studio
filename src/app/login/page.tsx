@@ -66,7 +66,7 @@ export default function StudentLoginPage() {
                   <Input
                     id="student-id"
                     type="text"
-                    placeholder="e.g., bca2501"
+                    placeholder="e.g., bca25001"
                     required
                     value={studentId}
                     onChange={(e) => setStudentId(e.target.value)}
