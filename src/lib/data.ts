@@ -231,51 +231,17 @@ export const getTotalRegisteredVoters = async (): Promise<number> => {
 };
 
 export const registerStudent = async (newStudentData: {name: string, student_id: string, password?: string}): Promise<User> => {
-    if (users.some(u => u.student_id === newStudentData.student_id)) {
-        throw new Error('A user with this Student ID already exists.');
-    }
-    
-    const studentData = users.find(u => u.student_id === newStudentData.student_id);
+    const student = users.find(u => u.student_id === newStudentData.student_id && u.role === 'student');
 
-    if (!studentData) {
-        throw new Error('This Student ID is not eligible to register.');
-    }
-    
-    // In a real app, you would update the existing "placeholder" user record
-    // with the name provided during registration. For this mock, we'll just check existence.
-    const student: User = {
-        id: `user-${Date.now()}`,
-        name: newStudentData.name,
-        student_id: newStudentData.student_id,
-        role: 'student',
-        has_voted: false,
-    };
-    
-    // This is a mock, so we just check if it exists in our pre-defined list
-    const preExistingStudent = mockStudents.find(s => s.student_id === newStudentData.student_id);
-    if (!preExistingStudent) {
+    if (!student) {
         throw new Error('This Student ID is not eligible for this election.');
     }
 
-    if (users.some(u => u.student_id === newStudentData.student_id && u.name !== 'Placeholder')) {
-        throw new Error('This student ID has already been registered.');
-    }
-
-    const newUser: User = {
-        ...preExistingStudent,
-        id: `user-reg-${Date.now()}`,
-        name: newStudentData.name,
-    };
-
-    // Replace placeholder if it exists, or just add
-    const existingIndex = users.findIndex(u => u.student_id === newStudentData.student_id);
-    if (existingIndex > -1) {
-        users[existingIndex] = newUser;
-    } else {
-        users.push(newUser);
+    if (student.name.trim().toLowerCase() !== newStudentData.name.trim().toLowerCase()) {
+        throw new Error('The provided name does not match the record for this Student ID.');
     }
     
-    return Promise.resolve(newUser);
+    return Promise.resolve(student);
 };
 
 export const resetElection = async (): Promise<{ success: boolean }> => {
