@@ -2,6 +2,7 @@ import { getCandidates, getElectionSettings, getTotalRegisteredVoters } from '@/
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, Vote, CheckSquare, Clock } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import { AutoRefresher } from '@/components/app/AutoRefresher';
 
 export default async function AdminDashboardPage() {
   const candidates = await getCandidates();
@@ -58,6 +59,7 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="space-y-8">
+      <AutoRefresher interval={3000} />
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>
         <p className="text-muted-foreground">{settings.title}</p>

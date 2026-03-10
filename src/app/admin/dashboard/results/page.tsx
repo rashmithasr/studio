@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Award } from 'lucide-react';
+import { AutoRefresher } from '@/components/app/AutoRefresher';
 
 export default async function ResultsPage() {
   const candidates = await getCandidates();
@@ -37,6 +38,7 @@ export default async function ResultsPage() {
 
   return (
     <div className="space-y-8">
+      <AutoRefresher interval={3000} />
       <div>
         <h1 className="text-3xl font-bold tracking-tight">
           Election Results
