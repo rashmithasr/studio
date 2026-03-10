@@ -240,7 +240,7 @@ export const registerStudent = async (newStudentData: {name: string, student_id:
     }
 
     if(student.has_registered) {
-        throw new Error('This Student ID is already registered.');
+        throw new Error('Already voted');
     }
 
     if (student.name.trim().toLowerCase() !== newStudentData.name.trim().toLowerCase()) {
