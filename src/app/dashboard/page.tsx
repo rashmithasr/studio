@@ -6,10 +6,10 @@ import { useRouter } from 'next/navigation';
 import {
   getActiveCandidates,
   getStudent,
-  castVote as apiCastVote,
   getElectionSettings,
   getPositions,
 } from '@/lib/data';
+import { castVoteAction } from '@/app/actions';
 import type { Candidate, User, Election, Position } from '@/lib/types';
 import CandidateCard from '@/components/app/CandidateCard';
 import {
@@ -114,7 +114,7 @@ export default function StudentDashboard() {
     if (!student) return;
 
     const candidateIds = Object.values(selectedCandidates);
-    const result = await apiCastVote(student.student_id, candidateIds);
+    const result = await castVoteAction(student.student_id, candidateIds);
 
     if (result.success) {
       setStudent({ ...student, has_voted: true });
