@@ -19,6 +19,7 @@ export interface User {
   name: string;
   role: 'student' | 'admin';
   has_voted: boolean;
+  has_registered: boolean;
 }
 
 export interface Election {

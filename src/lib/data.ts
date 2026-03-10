@@ -115,6 +115,7 @@ const mockStudents: User[] = studentData.map((student, index) => ({
     name: student.name,
     role: 'student',
     has_voted: false,
+    has_registered: false,
 }));
 
 
@@ -126,6 +127,7 @@ let users: User[] = [
     name: 'Admin User',
     role: 'admin',
     has_voted: false,
+    has_registered: true,
   },
 ];
 
@@ -237,15 +239,25 @@ export const registerStudent = async (newStudentData: {name: string, student_id:
         throw new Error('This Student ID is not eligible for this election.');
     }
 
+    if(student.has_registered) {
+        throw new Error('This Student ID is already registered.');
+    }
+
     if (student.name.trim().toLowerCase() !== newStudentData.name.trim().toLowerCase()) {
         throw new Error('The provided name does not match the record for this Student ID.');
     }
     
+    student.has_registered = true;
     return Promise.resolve(student);
 };
 
 export const resetElection = async (): Promise<{ success: boolean }> => {
     candidates.forEach(c => c.votes = 0);
-    users.forEach(u => u.has_voted = false);
+    users.forEach(u => {
+      u.has_voted = false;
+      if (u.role === 'student') {
+        u.has_registered = false;
+      }
+    });
     return Promise.resolve({ success: true });
 };
