@@ -117,11 +117,11 @@ export default function StudentDashboard() {
     const result = await castVoteAction(student.student_id, candidateIds);
 
     if (result.success) {
-      setStudent({ ...student, has_voted: true });
       toast({
         title: 'Vote Cast Successfully!',
-        description: `Your votes have been recorded.`,
+        description: 'Your votes have been recorded. Redirecting to results...',
       });
+      router.push('/results');
     } else {
       toast({
         title: 'Voting Failed',
@@ -157,6 +157,10 @@ export default function StudentDashboard() {
           <AlertTitle>Thank You for Voting!</AlertTitle>
           <AlertDescription>
             You have successfully cast your vote in this election. Your voice has been heard.
+            {' '}
+            <Link href="/results" className="font-semibold underline">
+              View live results.
+            </Link>
           </AlertDescription>
         </Alert>
       );
