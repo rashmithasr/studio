@@ -127,6 +127,7 @@ export default async function ResultsPage() {
         <Card>
           <CardHeader>
             <CardTitle>Detailed Results</CardTitle>
+            <CardDescription>All candidates and their current vote counts.</CardDescription>
           </CardHeader>
           <CardContent className="p-0">
             <div className="max-h-[480px] overflow-auto">
