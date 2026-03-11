@@ -3,7 +3,6 @@
 import {
   getCandidates,
   getElectionSettings,
-  getTotalRegisteredVoters,
   getPositions,
 } from '@/lib/data';
 import {
@@ -13,7 +12,7 @@ import {
   CardTitle,
   CardDescription,
 } from '@/components/ui/card';
-import { Users, Vote, CheckSquare, Clock, Crown } from 'lucide-react';
+import { Clock, Crown } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { AutoRefresher } from '@/components/app/AutoRefresher';
 import type { Candidate, Position } from '@/lib/types';
@@ -25,19 +24,12 @@ interface Winner extends Candidate {
 }
 
 export default async function AdminDashboardPage() {
-  const [candidates, settings, totalRegisteredVoters, positions] =
+  const [candidates, settings, positions] =
     await Promise.all([
       getCandidates(),
       getElectionSettings(),
-      getTotalRegisteredVoters(),
       getPositions(),
     ]);
-
-  const totalVotes = candidates.reduce((sum, c) => sum + c.votes, 0);
-  const participationRate =
-    totalRegisteredVoters > 0
-      ? ((totalVotes / totalRegisteredVoters) * 100).toFixed(1)
-      : 0;
 
   const now = new Date();
   const electionStatus =
@@ -55,24 +47,6 @@ export default async function AdminDashboardPage() {
       : 'Ended';
 
   const stats = [
-    {
-      title: 'Total Votes Cast',
-      value: totalVotes.toLocaleString(),
-      icon: Vote,
-      description: 'Total votes across all candidates',
-    },
-    {
-      title: 'Voter Participation',
-      value: `${participationRate}%`,
-      icon: CheckSquare,
-      description: `Of ${totalRegisteredVoters} registered voters`,
-    },
-    {
-      title: 'Total Candidates',
-      value: candidates.length,
-      icon: Users,
-      description: 'Candidates running in the election',
-    },
     {
       title: 'Election Status',
       value: electionStatus,

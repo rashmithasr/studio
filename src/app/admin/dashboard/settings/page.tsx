@@ -67,6 +67,7 @@ export default function SettingsPage() {
   const [election, setElection] = useState<Election | null>(null);
   const [positions, setPositions] = useState<Position[]>([]);
   const [isResetAlertOpen, setIsResetAlertOpen] = useState(false);
+  const [electionStatus, setElectionStatus] = useState('');
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof settingsSchema>>({
@@ -91,6 +92,15 @@ export default function SettingsPage() {
         start_date: new Date(settingsData.start_date),
         end_date: new Date(settingsData.end_date),
       });
+
+      const now = new Date();
+      const status =
+        now < settingsData.start_date
+          ? 'Upcoming'
+          : now > settingsData.end_date
+          ? 'Finished'
+          : 'Active';
+      setElectionStatus(status);
     }
     fetchData();
   }, [form]);
@@ -299,9 +309,9 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-semibold">Reset Election Data</h3>
-              <p className="text-sm text-muted-foreground">This will reset all vote counts and clear the "has voted" status for all students.</p>
+              <p className="text-sm text-muted-foreground">This will reset all vote counts and clear the "has voted" status for all students. This can only be done before the election starts.</p>
             </div>
-            <Button variant="destructive" onClick={() => setIsResetAlertOpen(true)}>
+            <Button variant="destructive" onClick={() => setIsResetAlertOpen(true)} disabled={electionStatus !== 'Upcoming'}>
                 <AlertTriangle className="mr-2 h-4 w-4"/> Reset Election
             </Button>
           </div>
