@@ -118,7 +118,7 @@ export default function StudentDashboard() {
 
     if (result.success) {
       toast({
-        title: 'Vote Cast Successfully!',
+        title: 'Voting Successfully',
         description: 'Your votes have been recorded. Redirecting to results...',
       });
       router.push('/results');
