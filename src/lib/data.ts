@@ -236,6 +236,10 @@ export const getTotalRegisteredVoters = async (): Promise<number> => {
     return Promise.resolve(users.filter(u => u.role === 'student').length);
 };
 
+export const getVotedStudentCount = async (): Promise<number> => {
+    return Promise.resolve(users.filter(u => u.role === 'student' && u.has_voted).length);
+};
+
 export const registerStudent = async (newStudentData: {name: string, student_id: string, password?: string}): Promise<User> => {
     const student = users.find(u => u.student_id === newStudentData.student_id && u.role === 'student');
 

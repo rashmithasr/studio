@@ -2,9 +2,20 @@
 
 import { useState } from 'react';
 import { generateElectionReport } from '@/ai/flows/generate-election-report-flow';
-import { getCandidates, getElectionSettings, getTotalRegisteredVoters } from '@/lib/data';
+import {
+  getCandidates,
+  getElectionSettings,
+  getTotalRegisteredVoters,
+  getVotedStudentCount,
+} from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Bot, Loader2 } from 'lucide-react';
 import React from 'react';
@@ -18,13 +29,25 @@ export default function ReportPage() {
     setIsLoading(true);
     setReport(null);
     try {
-      const candidates = await getCandidates();
-      const settings = await getElectionSettings();
+      const [
+        candidates,
+        settings,
+        totalRegisteredVoters,
+        studentsWhoVoted,
+      ] = await Promise.all([
+        getCandidates(),
+        getElectionSettings(),
+        getTotalRegisteredVoters(),
+        getVotedStudentCount(),
+      ]);
+
       const totalVotesCast = candidates.reduce((sum, c) => sum + c.votes, 0);
-      const totalRegisteredVoters = await getTotalRegisteredVoters();
+
       const participationRate =
         totalRegisteredVoters > 0
-          ? parseFloat(((totalVotesCast / totalRegisteredVoters) * 100).toFixed(1))
+          ? parseFloat(
+              ((studentsWhoVoted / totalRegisteredVoters) * 100).toFixed(1)
+            )
           : 0;
 
       const input = {
@@ -32,9 +55,16 @@ export default function ReportPage() {
         totalRegisteredVoters,
         totalVotesCast,
         participationRate,
-        candidates: candidates.map(c => ({ name: c.name, position: c.position, voteCount: c.votes })),
-        votingTrendsSummary: 'Voting activity was highest during midday hours. A significant portion of votes were cast on the first and last days of the election period.',
-        anomalies: ['Unusual voting pattern detected from a small cluster of IP addresses, but was determined to be a campus computer lab. No major security concerns.'],
+        candidates: candidates.map((c) => ({
+          name: c.name,
+          position: c.position,
+          voteCount: c.votes,
+        })),
+        votingTrendsSummary:
+          'Voting activity was highest during midday hours. A significant portion of votes were cast on the first and last days of the election period.',
+        anomalies: [
+          'Unusual voting pattern detected from a small cluster of IP addresses, but was determined to be a campus computer lab. No major security concerns.',
+        ],
         startDate: settings.start_date.toISOString(),
         endDate: settings.end_date.toISOString(),
       };
@@ -96,13 +126,15 @@ export default function ReportPage() {
           <CardContent>
             {isLoading && (
               <div className="flex items-center justify-center p-8">
-                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
               </div>
             )}
             {report && (
               <div
                 className="prose prose-sm dark:prose-invert max-w-none"
-                dangerouslySetInnerHTML={{ __html: report.replace(/\n/g, '<br />') }}
+                dangerouslySetInnerHTML={{
+                  __html: report.replace(/\n/g, '<br />'),
+                }}
               />
             )}
           </CardContent>

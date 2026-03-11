@@ -5,6 +5,7 @@ import {
   getElectionSettings,
   getPositions,
   getTotalRegisteredVoters,
+  getVotedStudentCount,
 } from '@/lib/data';
 import {
   Card,
@@ -25,18 +26,26 @@ interface StandingCandidate extends Candidate {
 }
 
 export default async function AdminDashboardPage() {
-  const [candidates, settings, positions, totalRegisteredVoters] =
-    await Promise.all([
-      getCandidates(),
-      getElectionSettings(),
-      getPositions(),
-      getTotalRegisteredVoters(),
-    ]);
+  const [
+    candidates,
+    settings,
+    positions,
+    totalRegisteredVoters,
+    studentsWhoVoted,
+  ] = await Promise.all([
+    getCandidates(),
+    getElectionSettings(),
+    getPositions(),
+    getTotalRegisteredVoters(),
+    getVotedStudentCount(),
+  ]);
 
   const totalVotesCast = candidates.reduce((sum, c) => sum + c.votes, 0);
   const participationRate =
     totalRegisteredVoters > 0
-      ? parseFloat(((totalVotesCast / totalRegisteredVoters) * 100).toFixed(1))
+      ? parseFloat(
+          ((studentsWhoVoted / totalRegisteredVoters) * 100).toFixed(1)
+        )
       : 0;
 
   const now = new Date();
@@ -65,13 +74,13 @@ export default async function AdminDashboardPage() {
       title: 'Total Votes Cast',
       value: totalVotesCast.toLocaleString(),
       icon: CheckSquare,
-      description: `out of ${totalRegisteredVoters} registered students`,
+      description: 'Total votes across all positions',
     },
     {
       title: 'Voter Participation',
       value: `${participationRate}%`,
       icon: Users,
-      description: 'Percentage of students who have voted.',
+      description: `${studentsWhoVoted.toLocaleString()} of ${totalRegisteredVoters.toLocaleString()} students voted.`,
     },
   ];
 
