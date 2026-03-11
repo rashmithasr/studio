@@ -220,7 +220,11 @@ export const castVote = async (studentId: string, candidateIds: string[]): Promi
         }
     });
     
-    user.has_voted = true;
+    const userToUpdate = users.find(u => u.id === user.id);
+    if (userToUpdate) {
+        userToUpdate.has_voted = true;
+    }
+    
     return Promise.resolve({ success: true });
   };
 
@@ -240,7 +244,7 @@ export const registerStudent = async (newStudentData: {name: string, student_id:
     }
 
     if(student.has_registered) {
-        throw new Error('Already voted');
+        throw new Error('This student has already registered.');
     }
 
     if (student.name.trim().toLowerCase() !== newStudentData.name.trim().toLowerCase()) {
@@ -254,8 +258,8 @@ export const registerStudent = async (newStudentData: {name: string, student_id:
 export const resetElection = async (): Promise<{ success: boolean }> => {
     candidates.forEach(c => c.votes = 0);
     users.forEach(u => {
-      u.has_voted = false;
       if (u.role === 'student') {
+        u.has_voted = false;
         u.has_registered = false;
       }
     });
