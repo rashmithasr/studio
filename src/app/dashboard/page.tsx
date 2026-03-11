@@ -157,6 +157,10 @@ export default function StudentDashboard() {
           <AlertTitle>Thank You for Voting!</AlertTitle>
           <AlertDescription>
             You have successfully cast your vote in this election. Your voice has been heard.
+            <br />
+            <Link href="/results" className="font-semibold text-primary underline-offset-4 hover:underline">
+              View live election results
+            </Link>
           </AlertDescription>
         </Alert>
       );
