@@ -13,15 +13,14 @@ import {
   CardTitle,
   CardDescription,
 } from '@/components/ui/card';
-import { Clock, Crown, Users, CheckSquare } from 'lucide-react';
+import { Clock, Users, CheckSquare } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { AutoRefresher } from '@/components/app/AutoRefresher';
 import type { Candidate, Position } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
-import { Badge } from '@/components/ui/badge';
+import { Crown } from 'lucide-react';
 
-interface Winner extends Candidate {
-  isTie: boolean;
+interface StandingCandidate extends Candidate {
   percentage: number;
 }
 
@@ -76,7 +75,7 @@ export default async function AdminDashboardPage() {
     },
   ];
 
-  const winnersByPosition: Record<string, Winner[]> = {};
+  const standingsByPosition: Record<string, StandingCandidate[]> = {};
 
   for (const position of positions) {
     const candidatesForPosition = candidates.filter(
@@ -88,24 +87,18 @@ export default async function AdminDashboardPage() {
         (sum, c) => sum + c.votes,
         0
       );
-      const maxVotes = Math.max(...candidatesForPosition.map((c) => c.votes));
 
-      if (maxVotes > 0) {
-        const winners = candidatesForPosition.filter(
-          (c) => c.votes === maxVotes
-        );
-
-        winnersByPosition[position.title] = winners.map((winner) => ({
-          ...winner,
-          isTie: winners.length > 1,
+      standingsByPosition[position.title] = candidatesForPosition
+        .map((candidate) => ({
+          ...candidate,
           percentage:
             totalVotesForPosition > 0
-              ? parseFloat(((winner.votes / totalVotesForPosition) * 100).toFixed(1))
+              ? parseFloat(
+                  ((candidate.votes / totalVotesForPosition) * 100).toFixed(1)
+                )
               : 0,
-        }));
-      } else {
-        winnersByPosition[position.title] = [];
-      }
+        }))
+        .sort((a, b) => b.votes - a.votes);
     }
   }
 
@@ -134,44 +127,59 @@ export default async function AdminDashboardPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Current Election Leaders</CardTitle>
+          <CardTitle>Election Standings</CardTitle>
           <CardDescription>
-            The candidates currently in the lead for each position.
+            Live vote counts and percentages for each candidate, by position.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          {positions.map((position) => (
-            <div key={position.id}>
-              <h3 className="font-semibold">{position.title}</h3>
-              <Separator className="my-2" />
-              <div className="space-y-2">
-                {winnersByPosition[position.title] &&
-                winnersByPosition[position.title].length > 0 ? (
-                  winnersByPosition[position.title].map((winner) => (
-                    <div
-                      key={winner.id}
-                      className="flex items-center justify-between"
-                    >
-                      <div className="flex items-center gap-2">
-                        <Crown className="h-5 w-5 text-yellow-500" />
-                        <span className="font-medium">{winner.name}</span>
-                        {winner.isTie && (
-                          <Badge variant="secondary">Tie</Badge>
-                        )}
-                      </div>
-                      <span className="font-bold text-lg">
-                        {winner.votes.toLocaleString()} votes ({winner.percentage}%)
-                      </span>
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    No votes cast for this position yet.
-                  </p>
-                )}
+        <CardContent className="space-y-6">
+          {positions.map((position) => {
+            const standings = standingsByPosition[position.title] || [];
+            const maxVotes = standings.length > 0 ? standings[0].votes : 0;
+            
+            return (
+              <div key={position.id}>
+                <h3 className="font-semibold">{position.title}</h3>
+                <Separator className="my-2" />
+                <div className="space-y-3">
+                  {standings.length > 0 ? (
+                    standings.map((candidate, index) => {
+                      const isWinner = maxVotes > 0 && candidate.votes === maxVotes;
+                      return (
+                        <div
+                          key={candidate.id}
+                          className="flex items-center justify-between"
+                        >
+                          <div className="flex items-center gap-2">
+                             <div className="w-6 text-center">
+                                {isWinner ? (
+                                  <Crown className="h-5 w-5 text-yellow-500" />
+                                ) : (
+                                  <span className="text-sm font-bold text-muted-foreground">{index + 1}</span>
+                                )}
+                            </div>
+                            <span className="font-medium">{candidate.name}</span>
+                          </div>
+                          <div className="text-right">
+                             <span className="font-bold text-lg">
+                                {candidate.votes.toLocaleString()} votes
+                              </span>
+                              <span className="text-sm text-muted-foreground ml-2">
+                                ({candidate.percentage}%)
+                              </span>
+                          </div>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      No candidates for this position.
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </CardContent>
       </Card>
 
