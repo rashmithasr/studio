@@ -4,6 +4,7 @@ import {
   getCandidates,
   getElectionSettings,
   getPositions,
+  getTotalRegisteredVoters,
 } from '@/lib/data';
 import {
   Card,
@@ -12,7 +13,7 @@ import {
   CardTitle,
   CardDescription,
 } from '@/components/ui/card';
-import { Clock, Crown } from 'lucide-react';
+import { Clock, Crown, Users, CheckSquare } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { AutoRefresher } from '@/components/app/AutoRefresher';
 import type { Candidate, Position } from '@/lib/types';
@@ -21,15 +22,23 @@ import { Badge } from '@/components/ui/badge';
 
 interface Winner extends Candidate {
   isTie: boolean;
+  percentage: number;
 }
 
 export default async function AdminDashboardPage() {
-  const [candidates, settings, positions] =
+  const [candidates, settings, positions, totalRegisteredVoters] =
     await Promise.all([
       getCandidates(),
       getElectionSettings(),
       getPositions(),
+      getTotalRegisteredVoters(),
     ]);
+
+  const totalVotesCast = candidates.reduce((sum, c) => sum + c.votes, 0);
+  const participationRate =
+    totalRegisteredVoters > 0
+      ? parseFloat(((totalVotesCast / totalRegisteredVoters) * 100).toFixed(1))
+      : 0;
 
   const now = new Date();
   const electionStatus =
@@ -53,6 +62,18 @@ export default async function AdminDashboardPage() {
       icon: Clock,
       description: timeRemaining,
     },
+    {
+      title: 'Total Votes Cast',
+      value: totalVotesCast.toLocaleString(),
+      icon: CheckSquare,
+      description: `out of ${totalRegisteredVoters} registered students`,
+    },
+    {
+      title: 'Voter Participation',
+      value: `${participationRate}%`,
+      icon: Users,
+      description: 'Percentage of students who have voted.',
+    },
   ];
 
   const winnersByPosition: Record<string, Winner[]> = {};
@@ -63,6 +84,10 @@ export default async function AdminDashboardPage() {
     );
 
     if (candidatesForPosition.length > 0) {
+      const totalVotesForPosition = candidatesForPosition.reduce(
+        (sum, c) => sum + c.votes,
+        0
+      );
       const maxVotes = Math.max(...candidatesForPosition.map((c) => c.votes));
 
       if (maxVotes > 0) {
@@ -73,6 +98,10 @@ export default async function AdminDashboardPage() {
         winnersByPosition[position.title] = winners.map((winner) => ({
           ...winner,
           isTie: winners.length > 1,
+          percentage:
+            totalVotesForPosition > 0
+              ? parseFloat(((winner.votes / totalVotesForPosition) * 100).toFixed(1))
+              : 0,
         }));
       } else {
         winnersByPosition[position.title] = [];
@@ -88,7 +117,7 @@ export default async function AdminDashboardPage() {
         <p className="text-muted-foreground">{settings.title}</p>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {stats.map((stat) => (
           <Card key={stat.title}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -131,7 +160,7 @@ export default async function AdminDashboardPage() {
                         )}
                       </div>
                       <span className="font-bold text-lg">
-                        {winner.votes.toLocaleString()} votes
+                        {winner.votes.toLocaleString()} votes ({winner.percentage}%)
                       </span>
                     </div>
                   ))
