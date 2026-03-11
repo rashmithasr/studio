@@ -1,4 +1,4 @@
-import { getCandidates, getPositions } from '@/lib/data';
+import { getCandidates, getPositions, getElectionSettings } from '@/lib/data';
 import {
   Card,
   CardContent,
@@ -26,11 +26,19 @@ interface Winner extends Candidate {
 }
 
 export default async function ResultsPage() {
-  const [candidates, positions] = await Promise.all([
+  const [candidates, positions, settings] = await Promise.all([
     getCandidates(),
     getPositions(),
+    getElectionSettings(),
   ]);
   const totalVotes = candidates.reduce((sum, c) => sum + c.votes, 0);
+
+  const now = new Date();
+  const isFinished = now > settings.end_date;
+  const cardTitle = isFinished ? "Election Winners" : "Current Election Leaders";
+  const cardDescription = isFinished 
+    ? "The final results of the election." 
+    : "The candidates currently in the lead for each position.";
 
   const winnersByPosition: Record<string, Winner[]> = {};
 
@@ -75,9 +83,9 @@ export default async function ResultsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         <Card>
           <CardHeader>
-            <CardTitle>Current Election Leaders</CardTitle>
+            <CardTitle>{cardTitle}</CardTitle>
             <CardDescription>
-              The candidates currently in the lead for each position.
+              {cardDescription}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
