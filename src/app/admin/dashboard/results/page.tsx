@@ -1,5 +1,11 @@
 import { getCandidates, getPositions } from '@/lib/data';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -10,11 +16,44 @@ import {
 } from '@/components/ui/table';
 import { AutoRefresher } from '@/components/app/AutoRefresher';
 import ResultsCharts from '@/components/app/ResultsCharts';
+import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
+import { Crown } from 'lucide-react';
+import type { Candidate } from '@/lib/types';
+
+interface Winner extends Candidate {
+  isTie: boolean;
+}
 
 export default async function ResultsPage() {
   const candidates = await getCandidates();
   const positions = await getPositions();
   const totalVotes = candidates.reduce((sum, c) => sum + c.votes, 0);
+
+  const winnersByPosition: Record<string, Winner[]> = {};
+
+  for (const position of positions) {
+    const candidatesForPosition = candidates.filter(
+      (c) => c.position === position.title
+    );
+
+    if (candidatesForPosition.length > 0) {
+      const maxVotes = Math.max(...candidatesForPosition.map((c) => c.votes));
+
+      if (maxVotes > 0) {
+        const winners = candidatesForPosition.filter(
+          (c) => c.votes === maxVotes
+        );
+
+        winnersByPosition[position.title] = winners.map((winner) => ({
+          ...winner,
+          isTie: winners.length > 1,
+        }));
+      } else {
+        winnersByPosition[position.title] = [];
+      }
+    }
+  }
 
   return (
     <div className="space-y-8">
@@ -24,39 +63,89 @@ export default async function ResultsPage() {
           Live Election Results
         </h1>
         <p className="text-muted-foreground">
-          Vote counts are updated automatically in real-time. Total votes cast so far: {totalVotes}
+          Vote counts are updated automatically in real-time. Total votes cast
+          so far: {totalVotes}
         </p>
       </div>
 
       <ResultsCharts candidates={candidates} positions={positions} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Detailed Results</CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
-           <div className="max-h-96 overflow-auto">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <Card>
+          <CardHeader>
+            <CardTitle>Current Election Leaders</CardTitle>
+            <CardDescription>
+              The candidates currently in the lead for each position.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {positions.map((position) => (
+              <div key={position.id}>
+                <h3 className="font-semibold">{position.title}</h3>
+                <Separator className="my-2" />
+                <div className="space-y-2">
+                  {winnersByPosition[position.title] &&
+                  winnersByPosition[position.title].length > 0 ? (
+                    winnersByPosition[position.title].map((winner) => (
+                      <div
+                        key={winner.id}
+                        className="flex items-center justify-between"
+                      >
+                        <div className="flex items-center gap-2">
+                          <Crown className="h-5 w-5 text-yellow-500" />
+                          <span className="font-medium">{winner.name}</span>
+                          {winner.isTie && (
+                            <Badge variant="secondary">Tie</Badge>
+                          )}
+                        </div>
+                        <span className="font-bold text-lg">
+                          {winner.votes.toLocaleString()} votes
+                        </span>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      No votes cast for this position yet.
+                    </p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Detailed Results</CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="max-h-[480px] overflow-auto">
               <Table>
-                  <TableHeader className="sticky top-0 bg-card">
-                      <TableRow>
-                          <TableHead>Candidate</TableHead>
-                          <TableHead>Position</TableHead>
-                          <TableHead className="text-right">Votes</TableHead>
+                <TableHeader className="sticky top-0 bg-card">
+                  <TableRow>
+                    <TableHead>Candidate</TableHead>
+                    <TableHead>Position</TableHead>
+                    <TableHead className="text-right">Votes</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {candidates
+                    .sort((a, b) => b.votes - a.votes)
+                    .map((c) => (
+                      <TableRow key={c.id}>
+                        <TableCell className="font-medium">{c.name}</TableCell>
+                        <TableCell>{c.position}</TableCell>
+                        <TableCell className="text-right font-semibold">
+                          {c.votes}
+                        </TableCell>
                       </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                      {candidates.sort((a,b) => b.votes - a.votes).map(c => (
-                          <TableRow key={c.id}>
-                              <TableCell className="font-medium">{c.name}</TableCell>
-                              <TableCell>{c.position}</TableCell>
-                              <TableCell className="text-right font-semibold">{c.votes}</TableCell>
-                          </TableRow>
-                      ))}
-                  </TableBody>
+                    ))}
+                </TableBody>
               </Table>
-           </div>
-        </CardContent>
-      </Card>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
