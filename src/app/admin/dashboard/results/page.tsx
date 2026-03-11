@@ -26,8 +26,10 @@ interface Winner extends Candidate {
 }
 
 export default async function ResultsPage() {
-  const candidates = await getCandidates();
-  const positions = await getPositions();
+  const [candidates, positions] = await Promise.all([
+    getCandidates(),
+    getPositions(),
+  ]);
   const totalVotes = candidates.reduce((sum, c) => sum + c.votes, 0);
 
   const winnersByPosition: Record<string, Winner[]> = {};
