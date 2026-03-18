@@ -11,6 +11,7 @@ let candidates: Candidate[] = [
       'I will work to increase student engagement and create a more inclusive campus environment. My focus will be on improving facilities and bringing in more diverse events.',
     photo_url: PlaceHolderImages.find(p => p.id === 'candidate-darshan')?.imageUrl || '',
     votes: 0,
+    lastVoteAt: null,
     is_active: true,
   },
   {
@@ -21,6 +22,7 @@ let candidates: Candidate[] = [
       'My platform is built on transparency and accountability. I plan to introduce a new student feedback system and ensure that student funds are used effectively and efficiently.',
     photo_url: PlaceHolderImages.find(p => p.id === 'candidate-chirag')?.imageUrl || '',
     votes: 0,
+    lastVoteAt: null,
     is_active: true,
   },
   {
@@ -31,6 +33,7 @@ let candidates: Candidate[] = [
       'As Vice President, I will support the President in all initiatives and lead efforts to enhance our campus clubs and organizations. More funding, more support, more fun!',
     photo_url: PlaceHolderImages.find(p => p.id === 'candidate-nikshitha')?.imageUrl || '',
     votes: 0,
+    lastVoteAt: null,
     is_active: true,
   },
   {
@@ -41,6 +44,7 @@ let candidates: Candidate[] = [
       'I am organized, diligent, and ready to serve. I will ensure all student government meetings are well-documented and that communication with the student body is clear and consistent.',
     photo_url: PlaceHolderImages.find(p => p.id === 'candidate-megha')?.imageUrl || '',
     votes: 0,
+    lastVoteAt: null,
     is_active: true,
   },
   {
@@ -50,6 +54,7 @@ let candidates: Candidate[] = [
     manifesto: 'I will manage our budget with utmost responsibility. My goal is to find new funding opportunities for student projects and ensure every dollar is accounted for.',
     photo_url: PlaceHolderImages.find(p => p.id === 'candidate-adhithya')?.imageUrl || '',
     votes: 0,
+    lastVoteAt: null,
     is_active: true,
   },
   {
@@ -59,6 +64,7 @@ let candidates: Candidate[] = [
     manifesto: 'A vote for me is a vote for progress. I will introduce new tech initiatives to streamline campus life and improve academic resources for all students.',
     photo_url: PlaceHolderImages.find(p => p.id === 'candidate-drithi')?.imageUrl || '',
     votes: 0,
+    lastVoteAt: null,
     is_active: true,
   },
   {
@@ -68,6 +74,7 @@ let candidates: Candidate[] = [
     manifesto: 'I will focus on community building and creating a supportive network for all students. My aim is to organize more collaborative events and workshops.',
     photo_url: PlaceHolderImages.find(p => p.id === 'candidate-reshma')?.imageUrl || '',
     votes: 0,
+    lastVoteAt: null,
     is_active: true,
   },
   {
@@ -77,6 +84,7 @@ let candidates: Candidate[] = [
     manifesto: 'I am dedicated to improving student welfare. I will advocate for better mental health resources and work towards making our campus a safer space for everyone.',
     photo_url: PlaceHolderImages.find(p => p.id === 'candidate-saanvi')?.imageUrl || '',
     votes: 0,
+    lastVoteAt: null,
     is_active: true,
   },
 ];
@@ -160,11 +168,12 @@ export const updateCandidate = async (updatedCandidate: Candidate): Promise<Cand
   return Promise.resolve(updatedCandidate);
 };
 
-export const addCandidate = async (newCandidate: Omit<Candidate, 'id' | 'votes'>): Promise<Candidate> => {
+export const addCandidate = async (newCandidate: Omit<Candidate, 'id' | 'votes' | 'lastVoteAt'>): Promise<Candidate> => {
   const candidate: Candidate = {
     ...newCandidate,
     id: `cand-${Date.now()}`,
     votes: 0,
+    lastVoteAt: null,
   };
   candidates.push(candidate);
   return Promise.resolve(candidate);
@@ -217,6 +226,7 @@ export const castVote = async (studentId: string, candidateIds: string[]): Promi
         const candidate = candidates.find(c => c.id === candidateId);
         if (candidate) {
           candidate.votes += 1;
+          candidate.lastVoteAt = new Date();
         }
     });
     
@@ -260,7 +270,10 @@ export const registerStudent = async (newStudentData: {name: string, student_id:
 };
 
 export const resetElection = async (): Promise<{ success: boolean }> => {
-    candidates.forEach(c => c.votes = 0);
+    candidates.forEach(c => {
+        c.votes = 0;
+        c.lastVoteAt = null;
+    });
     users.forEach(u => {
       if (u.role === 'student') {
         u.has_voted = false;

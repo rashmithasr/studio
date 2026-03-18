@@ -21,10 +21,6 @@ import { Badge } from '@/components/ui/badge';
 import { Crown } from 'lucide-react';
 import type { Candidate } from '@/lib/types';
 
-interface Winner extends Candidate {
-  isTie: boolean;
-}
-
 export default async function ResultsPage() {
   const [candidates, positions, settings] = await Promise.all([
     getCandidates(),
@@ -40,7 +36,7 @@ export default async function ResultsPage() {
     ? "The final results of the election." 
     : "The candidates currently in the lead for each position.";
 
-  const winnersByPosition: Record<string, Winner[]> = {};
+  const winnersByPosition: Record<string, Candidate[]> = {};
 
   for (const position of positions) {
     const candidatesForPosition = candidates.filter(
@@ -51,14 +47,20 @@ export default async function ResultsPage() {
       const maxVotes = Math.max(...candidatesForPosition.map((c) => c.votes));
 
       if (maxVotes > 0) {
-        const winners = candidatesForPosition.filter(
+        let winners = candidatesForPosition.filter(
           (c) => c.votes === maxVotes
         );
+        
+        if (winners.length > 1) {
+            winners.sort((a, b) => {
+                const timeA = a.lastVoteAt ? new Date(a.lastVoteAt).getTime() : 0;
+                const timeB = b.lastVoteAt ? new Date(b.lastVoteAt).getTime() : 0;
+                return timeA - timeB;
+            });
+            winners = [winners[0]];
+        }
 
-        winnersByPosition[position.title] = winners.map((winner) => ({
-          ...winner,
-          isTie: winners.length > 1,
-        }));
+        winnersByPosition[position.title] = winners;
       } else {
         winnersByPosition[position.title] = [];
       }
@@ -104,9 +106,6 @@ export default async function ResultsPage() {
                         <div className="flex items-center gap-2">
                           <Crown className="h-5 w-5 text-yellow-500" />
                           <span className="font-medium">{winner.name}</span>
-                          {winner.isTie && (
-                            <Badge variant="secondary">Tie</Badge>
-                          )}
                         </div>
                         <span className="font-bold text-lg">
                           {winner.votes.toLocaleString()} votes

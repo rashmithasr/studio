@@ -107,7 +107,14 @@ export default async function AdminDashboardPage() {
                 )
               : 0,
         }))
-        .sort((a, b) => b.votes - a.votes);
+        .sort((a, b) => {
+          if (b.votes !== a.votes) {
+            return b.votes - a.votes;
+          }
+          const timeA = a.lastVoteAt ? new Date(a.lastVoteAt).getTime() : 0;
+          const timeB = b.lastVoteAt ? new Date(b.lastVoteAt).getTime() : 0;
+          return timeA - timeB;
+        });
     }
   }
 
@@ -144,7 +151,6 @@ export default async function AdminDashboardPage() {
         <CardContent className="space-y-6">
           {positions.map((position) => {
             const standings = standingsByPosition[position.title] || [];
-            const maxVotes = standings.length > 0 ? standings[0].votes : 0;
             
             return (
               <div key={position.id}>
@@ -153,7 +159,7 @@ export default async function AdminDashboardPage() {
                 <div className="space-y-3">
                   {standings.length > 0 ? (
                     standings.map((candidate, index) => {
-                      const isWinner = maxVotes > 0 && candidate.votes === maxVotes;
+                      const isWinner = index === 0 && candidate.votes > 0;
                       return (
                         <div
                           key={candidate.id}

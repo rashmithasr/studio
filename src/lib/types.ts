@@ -5,6 +5,7 @@ export interface Candidate {
   manifesto: string;
   photo_url: string;
   votes: number;
+  lastVoteAt: Date | null;
   is_active: boolean;
 }
 
