@@ -17,7 +17,6 @@ import {
   Users,
   BarChart3,
   Settings,
-  FileText,
   LogOut,
 } from 'lucide-react';
 
@@ -44,11 +43,6 @@ export function AdminSidebar() {
       href: '/admin/dashboard/settings',
       label: 'Settings',
       icon: Settings,
-    },
-    {
-      href: '/admin/dashboard/report',
-      label: 'AI Report',
-      icon: FileText,
     },
   ];
 
