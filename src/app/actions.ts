@@ -10,6 +10,8 @@ export async function castVoteAction(studentId: string, candidateIds: string[]) 
     // Revalidate the pages that show voting results
     revalidatePath('/admin/dashboard/results');
     revalidatePath('/admin/dashboard');
+    revalidatePath('/results');
+    revalidatePath('/dashboard');
   }
 
   return result;

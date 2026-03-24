@@ -119,17 +119,17 @@ export default function StudentDashboard() {
     if (result.success) {
       toast({
         title: 'Voting Successfully',
-        description: 'Your votes have been recorded.',
+        description: 'Your votes have been recorded. Redirecting to results...',
       });
-      setStudent(prev => prev ? { ...prev, has_voted: true } : null);
+      router.push('/results');
     } else {
       toast({
         title: 'Voting Failed',
         description: result.message || 'There was an error casting your vote. Please try again.',
         variant: 'destructive',
       });
+      setIsConfirming(false);
     }
-    setIsConfirming(false);
   };
 
 
