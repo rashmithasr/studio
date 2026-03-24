@@ -37,13 +37,24 @@ export default async function ResultsPage() {
     : "The candidates currently in the lead for each position.";
 
   const winnersByPosition: Record<string, Candidate[]> = {};
+  const percentagesByPosition: Record<string, Record<string, number>> = {};
 
   for (const position of positions) {
     const candidatesForPosition = candidates.filter(
       (c) => c.position === position.title
     );
+    
+    const totalVotesForPosition = candidatesForPosition.reduce((sum, c) => sum + c.votes, 0);
 
     if (candidatesForPosition.length > 0) {
+      percentagesByPosition[position.title] = {};
+      candidatesForPosition.forEach(candidate => {
+        const percentage = totalVotesForPosition > 0
+          ? parseFloat(((candidate.votes / totalVotesForPosition) * 100).toFixed(1))
+          : 0;
+        percentagesByPosition[position.title][candidate.id] = percentage;
+      });
+
       const maxVotes = Math.max(...candidatesForPosition.map((c) => c.votes));
 
       if (maxVotes > 0) {
@@ -107,9 +118,14 @@ export default async function ResultsPage() {
                           <Crown className="h-5 w-5 text-yellow-500" />
                           <span className="font-medium">{winner.name}</span>
                         </div>
-                        <span className="font-bold text-lg">
-                          {winner.votes.toLocaleString()} votes
-                        </span>
+                        <div className="text-right">
+                          <span className="font-bold text-lg">
+                            {winner.votes.toLocaleString()} votes
+                          </span>
+                          <span className="text-sm text-muted-foreground ml-2">
+                            ({percentagesByPosition[position.title][winner.id]}%)
+                          </span>
+                        </div>
                       </div>
                     ))
                   ) : (
@@ -136,6 +152,7 @@ export default async function ResultsPage() {
                     <TableHead>Candidate</TableHead>
                     <TableHead>Position</TableHead>
                     <TableHead className="text-right">Votes</TableHead>
+                    <TableHead className="text-right">Percentage</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -147,6 +164,9 @@ export default async function ResultsPage() {
                         <TableCell>{c.position}</TableCell>
                         <TableCell className="text-right font-semibold">
                           {c.votes}
+                        </TableCell>
+                        <TableCell className="text-right text-muted-foreground">
+                          {percentagesByPosition[c.position][c.id]}%
                         </TableCell>
                       </TableRow>
                     ))}
