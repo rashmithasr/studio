@@ -29,14 +29,22 @@ export default function StudentLoginPage() {
 
     const user = await getStudent(studentId);
 
-    if (user && password === 'vcputtur') {
+    if (!user) {
+      setError('Invalid Student ID or password.');
+      return;
+    }
+
+    if (!user.has_registered) {
+      setError('You must register before login');
+      return;
+    }
+
+    if (password === 'vcputtur') {
       // In a real app, you'd use a more secure session management.
       localStorage.setItem('student_id', studentId);
       router.push('/dashboard');
-    } else if (password !== 'vcputtur') {
-      setError('Invalid password');
     } else {
-      setError('Invalid Student ID or password.');
+      setError('Invalid password');
     }
   };
 
