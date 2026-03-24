@@ -26,6 +26,8 @@ import {
 import Logo from '@/components/app/Logo';
 import { useToast } from '@/hooks/use-toast';
 import { registerStudent } from '@/lib/data';
+import { useState } from 'react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 const registerSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -38,6 +40,7 @@ const registerSchema = z.object({
 export default function RegisterPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const [error, setError] = useState('');
 
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
@@ -49,6 +52,7 @@ export default function RegisterPage() {
   });
 
   const onSubmit = async (values: z.infer<typeof registerSchema>) => {
+    setError('');
     try {
       await registerStudent(values);
       toast({
@@ -57,11 +61,7 @@ export default function RegisterPage() {
       });
       router.push('/login');
     } catch (error: any) {
-      toast({
-        title: 'Registration failed',
-        description: error.message || 'An error occurred during registration.',
-        variant: 'destructive',
-      });
+      setError(error.message || 'An error occurred during registration.');
     }
   };
 
@@ -81,6 +81,11 @@ export default function RegisterPage() {
           <CardContent>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                {error && (
+                  <Alert variant="destructive">
+                    <AlertDescription>{error}</AlertDescription>
+                  </Alert>
+                )}
                 <FormField
                   control={form.control}
                   name="name"
