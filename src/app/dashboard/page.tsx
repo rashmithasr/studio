@@ -119,9 +119,11 @@ export default function StudentDashboard() {
     if (result.success) {
       toast({
         title: 'Voting Successfully',
-        description: 'Your votes have been recorded. Redirecting to results...',
+        description: 'Your votes have been recorded. Thank you for participating!',
       });
-      router.push('/results');
+      // Update the student state to reflect that they have voted
+      setStudent(prevStudent => prevStudent ? { ...prevStudent, has_voted: true } : null);
+      setIsConfirming(false);
     } else {
       toast({
         title: 'Voting Failed',
@@ -157,10 +159,6 @@ export default function StudentDashboard() {
           <AlertTitle>Thank You for Voting!</AlertTitle>
           <AlertDescription>
             You have successfully cast your vote in this election. Your voice has been heard.
-            <br />
-            <Link href="/results" className="font-semibold text-primary underline-offset-4 hover:underline">
-              View live election results
-            </Link>
           </AlertDescription>
         </Alert>
       );
