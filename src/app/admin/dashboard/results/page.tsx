@@ -75,7 +75,7 @@ export default async function ResultsPage() {
           Live Election Results
         </h1>
         <p className="text-muted-foreground">
-          Vote counts are updated automatically in real-time. Total votes cast
+          These are the private, live election results only available to administrators. Vote counts are updated automatically in real-time. Total votes cast
           so far: {totalVotes}
         </p>
       </div>
