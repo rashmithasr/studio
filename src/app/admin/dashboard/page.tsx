@@ -123,7 +123,9 @@ export default async function AdminDashboardPage() {
       <AutoRefresher interval={3000} />
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>
-        <p className="text-muted-foreground">{settings.title}</p>
+        <p className="text-muted-foreground">
+          An overview of the {settings.title}. View voter participation, total votes, and current standings.
+        </p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

@@ -86,7 +86,7 @@ export default async function ResultsPage() {
           Live Election Results
         </h1>
         <p className="text-muted-foreground">
-          These are the private, live election results only available to administrators. Vote counts are updated automatically in real-time. To start a new election with a fresh vote count, use the 'Reset Election' option in Settings. Total votes cast so far: {totalVotes}
+          This private page provides a detailed, real-time view of the election results. It includes vote counts per candidate, vote distribution by position, and identifies the current leaders and winners. Total votes cast so far: {totalVotes}.
         </p>
       </div>
 
