@@ -6,7 +6,7 @@ import Logo from '@/components/app/Logo';
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen flex-col items-center justify-center p-4">
       <div className="flex flex-col items-center text-center">
         <Logo />
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">

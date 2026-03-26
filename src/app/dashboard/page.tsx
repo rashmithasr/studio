@@ -230,7 +230,7 @@ export default function StudentDashboard() {
 
   return (
     <>
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen">
         <header className="bg-card border-b sticky top-0 z-10">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex h-16 items-center justify-between">

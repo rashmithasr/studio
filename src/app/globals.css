@@ -81,5 +81,10 @@
   }
   body {
     @apply bg-background text-foreground;
+    background-image: url('https://storage.googleapis.com/project-spark-b2951a0b459c41d39b06886e8124564c/2024-09-06T11:15:37.494833Z_1495914569.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
   }
 }
