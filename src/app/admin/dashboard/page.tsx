@@ -143,9 +143,7 @@ export default async function AdminDashboardPage() {
           </Card>
         ))}
       </div>
-
-      <ResultsCharts candidates={candidates} positions={positions} />
-
+      
       <Card>
         <CardHeader>
           <CardTitle>Election Standings</CardTitle>
@@ -181,7 +179,7 @@ export default async function AdminDashboardPage() {
                             <span className="font-medium">{candidate.name}</span>
                           </div>
                           <div className="text-right">
-                             <span className="font-bold text-lg">
+                             <span className="font-bold text-xl">
                                 {candidate.votes.toLocaleString()} votes
                               </span>
                               <span className="text-sm text-muted-foreground ml-2">
@@ -202,6 +200,9 @@ export default async function AdminDashboardPage() {
           })}
         </CardContent>
       </Card>
+
+      <ResultsCharts candidates={candidates} positions={positions} />
+
     </div>
   );
 }
