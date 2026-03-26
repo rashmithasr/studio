@@ -1,9 +1,8 @@
-
 'use client';
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -22,6 +21,11 @@ export default function AdminLoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,6 +35,10 @@ export default function AdminLoginPage() {
       setError('Invalid username or password');
     }
   };
+
+  if (!isMounted) {
+    return null;
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
@@ -66,9 +74,9 @@ export default function AdminLoginPage() {
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="password">Password</Label>
-                  <Input 
-                    id="password" 
-                    type="password" 
+                  <Input
+                    id="password"
+                    type="password"
                     required
                     placeholder="Enter your password"
                     value={password}
@@ -80,7 +88,7 @@ export default function AdminLoginPage() {
                 </Button>
               </div>
             </form>
-             <div className="mt-4 text-center text-sm">
+            <div className="mt-4 text-center text-sm">
               Not an admin?{' '}
               <Link href="/login" className="underline text-primary">
                 Student Login

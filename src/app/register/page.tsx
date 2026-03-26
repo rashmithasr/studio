@@ -26,7 +26,7 @@ import {
 import Logo from '@/components/app/Logo';
 import { useToast } from '@/hooks/use-toast';
 import { registerStudent } from '@/lib/data';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
 const registerSchema = z.object({
@@ -41,6 +41,11 @@ export default function RegisterPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [error, setError] = useState('');
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
@@ -64,6 +69,10 @@ export default function RegisterPage() {
       setError(error.message || 'An error occurred during registration.');
     }
   };
+
+  if (!isMounted) {
+    return null;
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
