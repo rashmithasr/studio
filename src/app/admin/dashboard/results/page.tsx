@@ -31,10 +31,10 @@ export default async function ResultsPage() {
 
   const now = new Date();
   const isFinished = now > settings.end_date;
-  const cardTitle = isFinished ? "Election Winners" : "Current Election Leaders";
+  const cardTitle = isFinished ? "Final Election Winners" : "Current Election Leaders";
   const cardDescription = isFinished 
     ? "The final results of the election." 
-    : "The candidates currently in the lead for each position.";
+    : "The candidates currently in the lead for each position. This page automatically refreshes.";
 
   const winnersByPosition: Record<string, Candidate[]> = {};
   const percentagesByPosition: Record<string, Record<string, number>> = {};
@@ -118,7 +118,7 @@ export default async function ResultsPage() {
                           <span className="font-medium">{winner.name}</span>
                         </div>
                         <div className="text-right">
-                          <span className="font-bold text-lg">
+                          <span className="font-bold text-xl">
                             {winner.votes.toLocaleString()} votes
                           </span>
                           <span className="text-sm text-muted-foreground ml-2">
@@ -161,7 +161,7 @@ export default async function ResultsPage() {
                       <TableRow key={c.id}>
                         <TableCell className="font-medium">{c.name}</TableCell>
                         <TableCell>{c.position}</TableCell>
-                        <TableCell className="text-right text-lg font-bold">
+                        <TableCell className="text-right text-xl font-bold">
                           {c.votes.toLocaleString()}
                         </TableCell>
                         <TableCell className="text-right text-muted-foreground">
