@@ -20,6 +20,7 @@ import { AutoRefresher } from '@/components/app/AutoRefresher';
 import type { Candidate, Position } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
 import { Crown } from 'lucide-react';
+import ResultsCharts from '@/components/app/ResultsCharts';
 
 interface StandingCandidate extends Candidate {
   percentage: number;
@@ -143,6 +144,8 @@ export default async function AdminDashboardPage() {
         ))}
       </div>
 
+      <ResultsCharts candidates={candidates} positions={positions} />
+
       <Card>
         <CardHeader>
           <CardTitle>Election Standings</CardTitle>
@@ -197,18 +200,6 @@ export default async function AdminDashboardPage() {
               </div>
             );
           })}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Quick Actions</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">
-            This is where quick actions or recent activity could be displayed.
-            For example, a log of recent votes or admin changes.
-          </p>
         </CardContent>
       </Card>
     </div>
