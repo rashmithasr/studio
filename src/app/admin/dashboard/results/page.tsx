@@ -86,7 +86,7 @@ export default async function ResultsPage() {
           Live Election Results
         </h1>
         <p className="text-muted-foreground">
-          This private page provides a detailed, real-time view of the election results. It includes vote counts per candidate, vote distribution by position, and identifies the current leaders and winners. Total votes cast so far: {totalVotes}.
+          This private page provides a detailed, real-time view of the election results, automatically refreshing every few seconds. It includes vote counts per candidate, vote distribution by position, and identifies the current leaders and winners. Total votes cast so far: {totalVotes.toLocaleString()}.
         </p>
       </div>
 
@@ -161,8 +161,8 @@ export default async function ResultsPage() {
                       <TableRow key={c.id}>
                         <TableCell className="font-medium">{c.name}</TableCell>
                         <TableCell>{c.position}</TableCell>
-                        <TableCell className="text-right font-semibold">
-                          {c.votes}
+                        <TableCell className="text-right text-lg font-bold">
+                          {c.votes.toLocaleString()}
                         </TableCell>
                         <TableCell className="text-right text-muted-foreground">
                           {percentagesByPosition[c.position][c.id]}%

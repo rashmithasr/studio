@@ -184,7 +184,9 @@ export default function CandidateClientPage({
                   </div>
                 </TableCell>
                 <TableCell>{candidate.position}</TableCell>
-                <TableCell className="text-center">{candidate.votes}</TableCell>
+                <TableCell className="text-center text-lg font-bold">
+                  {candidate.votes.toLocaleString()}
+                </TableCell>
                 <TableCell className="text-center">
                   <Badge variant={candidate.is_active ? 'default' : 'secondary'}>
                     {candidate.is_active ? 'Active' : 'Inactive'}
