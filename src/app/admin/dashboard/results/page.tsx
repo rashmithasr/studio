@@ -118,7 +118,7 @@ export default async function ResultsPage() {
                           <span className="font-medium">{winner.name}</span>
                         </div>
                         <div className="text-right">
-                          <span className="font-bold text-xl">
+                          <span className="font-bold text-2xl">
                             {winner.votes.toLocaleString()} votes
                           </span>
                           <span className="text-sm text-muted-foreground ml-2">
@@ -161,7 +161,7 @@ export default async function ResultsPage() {
                       <TableRow key={c.id}>
                         <TableCell className="font-medium">{c.name}</TableCell>
                         <TableCell>{c.position}</TableCell>
-                        <TableCell className="text-right text-xl font-bold">
+                        <TableCell className="text-right text-2xl font-bold">
                           {c.votes.toLocaleString()}
                         </TableCell>
                         <TableCell className="text-right text-muted-foreground">

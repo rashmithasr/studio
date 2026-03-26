@@ -184,7 +184,7 @@ export default function CandidateClientPage({
                   </div>
                 </TableCell>
                 <TableCell>{candidate.position}</TableCell>
-                <TableCell className="text-center text-lg font-bold">
+                <TableCell className="text-center text-xl font-bold">
                   {candidate.votes.toLocaleString()}
                 </TableCell>
                 <TableCell className="text-center">

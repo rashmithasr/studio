@@ -179,7 +179,7 @@ export default async function AdminDashboardPage() {
                             <span className="font-medium">{candidate.name}</span>
                           </div>
                           <div className="text-right">
-                             <span className="font-bold text-xl">
+                             <span className="font-bold text-2xl">
                                 {candidate.votes.toLocaleString()} votes
                               </span>
                               <span className="text-sm text-muted-foreground ml-2">
