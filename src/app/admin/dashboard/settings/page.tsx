@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -72,6 +71,11 @@ export default function SettingsPage() {
 
   const form = useForm<z.infer<typeof settingsSchema>>({
     resolver: zodResolver(settingsSchema),
+    defaultValues: {
+      title: '',
+      start_date: new Date(),
+      end_date: new Date(),
+    },
   });
 
   const positionForm = useForm<z.infer<typeof newPositionSchema>>({
@@ -118,7 +122,7 @@ export default function SettingsPage() {
   async function onPositionSubmit(data: z.infer<typeof newPositionSchema>) {
     const newPosition = await addPosition(data);
     setPositions([...positions, newPosition]);
-    positionForm.reset();
+    positionForm.reset({ title: '' });
     toast({ title: 'Success!', description: 'New position added.' });
   }
 
