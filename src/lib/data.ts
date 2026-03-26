@@ -157,25 +157,29 @@ const initialElectionSettings: Election = {
 
 // To persist the data in a development environment, we attach it to the global object.
 // This prevents the data from being reset on every file change.
-declare global {
-  var __mock_db__: {
-    candidates: Candidate[];
-    users: User[];
-    positions: Position[];
-    electionSettings: Election;
-  } | undefined;
-}
+const globalWithDb = globalThis as typeof globalThis & {
+    __mock_db__?: {
+        candidates: Candidate[];
+        users: User[];
+        positions: Position[];
+        electionSettings: Election;
+    }
+};
 
-if (!global.__mock_db__) {
-  global.__mock_db__ = {
-    candidates: initialCandidates,
-    users: initialUsers,
-    positions: initialPositions,
-    electionSettings: initialElectionSettings
+if (!globalWithDb.__mock_db__) {
+  globalWithDb.__mock_db__ = {
+    candidates: JSON.parse(JSON.stringify(initialCandidates)),
+    users: JSON.parse(JSON.stringify(initialUsers)),
+    positions: JSON.parse(JSON.stringify(initialPositions)),
+    electionSettings: { 
+        ...initialElectionSettings,
+        start_date: new Date(initialElectionSettings.start_date),
+        end_date: new Date(initialElectionSettings.end_date)
+    }
   };
 }
 
-const db = global.__mock_db__;
+const db = globalWithDb.__mock_db__;
 
 // Mock API Functions
 export const getCandidates = async (): Promise<Candidate[]> => {
@@ -227,7 +231,12 @@ export const deletePosition = async(positionId: string): Promise<{ success: bool
 
 
 export const getElectionSettings = async (): Promise<Election> => {
-    return Promise.resolve(db.electionSettings);
+    // Dates can be stringified, so we re-hydrate them to be safe.
+    return Promise.resolve({
+        ...db.electionSettings,
+        start_date: new Date(db.electionSettings.start_date),
+        end_date: new Date(db.electionSettings.end_date)
+    });
 }
 
 export const updateElectionSettings = async (settings: Election): Promise<Election> => {
