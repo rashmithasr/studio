@@ -13,10 +13,10 @@
       "imageHint": "man smiling"
     },
     {
-      "id": "candidate-nikshitha",
-      "description": "Photo of Nikshitha",
-      "imageUrl": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
-      "imageHint": "woman portrait"
+      "id": "candidate-nikhil",
+      "description": "Photo of Nikhil",
+      "imageUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+      "imageHint": "man portrait"
     },
     {
       "id": "candidate-megha",

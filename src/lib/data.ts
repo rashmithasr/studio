@@ -27,11 +27,11 @@ const initialCandidates: Candidate[] = [
   },
   {
     id: 'cand-3',
-    name: 'Nikshitha',
+    name: 'Nikhil',
     position: 'Vice President',
     manifesto:
       'As Vice President, I will support the President in all initiatives and lead efforts to enhance our campus clubs and organizations. More funding, more support, more fun!',
-    photo_url: PlaceHolderImages.find(p => p.id === 'candidate-nikshitha')?.imageUrl || '',
+    photo_url: PlaceHolderImages.find(p => p.id === 'candidate-nikhil')?.imageUrl || '',
     votes: 0,
     lastVoteAt: null,
     is_active: true,
