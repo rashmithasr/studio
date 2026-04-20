@@ -149,8 +149,8 @@ const initialPositions: Position[] = [
 const initialElectionSettings: Election = {
   id: 'election-1',
   title: 'General Election',
-  start_date: new Date('2024-08-01T09:00:00'),
-  end_date: new Date('2027-12-31T17:00:00'),
+  start_date: new Date('2025-01-01T09:00:00'),
+  end_date: new Date('2025-01-07T17:00:00'),
   is_active: true,
 };
 
