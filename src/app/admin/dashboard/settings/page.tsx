@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -63,6 +64,7 @@ const newPositionSchema = z.object({
 });
 
 export default function SettingsPage() {
+  const router = useRouter();
   const [election, setElection] = useState<Election | null>(null);
   const [positions, setPositions] = useState<Position[]>([]);
   const [isResetAlertOpen, setIsResetAlertOpen] = useState(false);
@@ -143,6 +145,7 @@ export default function SettingsPage() {
     await resetElection();
     setIsResetAlertOpen(false);
     toast({ title: 'Election Reset', description: 'All votes and voter statuses have been cleared.' });
+    router.refresh();
   }
   
   if (!isMounted) {

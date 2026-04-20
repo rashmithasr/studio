@@ -305,6 +305,11 @@ export const resetElection = async (): Promise<{ success: boolean }> => {
     // Reset the data back to the initial state
     db.candidates = JSON.parse(JSON.stringify(initialCandidates));
     db.users = JSON.parse(JSON.stringify(initialUsers));
+    db.electionSettings = {
+        ...initialElectionSettings,
+        start_date: new Date(initialElectionSettings.start_date),
+        end_date: new Date(initialElectionSettings.end_date)
+    };
     
     return Promise.resolve({ success: true });
 };
