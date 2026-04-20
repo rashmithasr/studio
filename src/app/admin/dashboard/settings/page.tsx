@@ -327,9 +327,9 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-semibold">Reset Election Data</h3>
-              <p className="text-sm text-muted-foreground">This will reset all vote counts and clear the "has voted" status for all students. This can only be done before the election starts.</p>
+              <p className="text-sm text-muted-foreground">This will reset all vote counts, clear the "has voted" status for all students, and reset election settings to their default values.</p>
             </div>
-            <Button variant="destructive" onClick={() => setIsResetAlertOpen(true)} disabled={electionStatus !== 'Upcoming'}>
+            <Button variant="destructive" onClick={() => setIsResetAlertOpen(true)}>
                 <AlertTriangle className="mr-2 h-4 w-4"/> Reset Election
             </Button>
           </div>
