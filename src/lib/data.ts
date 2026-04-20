@@ -31,7 +31,7 @@ const initialCandidates: Candidate[] = [
     position: 'Vice President',
     manifesto:
       'As Vice President, I will support the President in all initiatives and lead efforts to enhance our campus clubs and organizations. More funding, more support, more fun!',
-    photo_url: 'https://images.unsplash.com/photo-1615109398623-88346a601842?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
+    photo_url: 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
     votes: 0,
     lastVoteAt: null,
     is_active: true,
@@ -52,7 +52,7 @@ const initialCandidates: Candidate[] = [
     name: 'Adhithya',
     position: 'Secretary',
     manifesto: 'I will manage our budget with utmost responsibility. My goal is to find new funding opportunities for student projects and ensure every dollar is accounted for.',
-    photo_url: 'https://images.unsplash.com/photo-1564564321837-a57b7070ac4f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
+    photo_url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
     votes: 0,
     lastVoteAt: null,
     is_active: true,
@@ -303,8 +303,25 @@ export const registerStudent = async (newStudentData: {name: string, student_id:
 
 export const resetElection = async (): Promise<{ success: boolean }> => {
     // Reset the data back to the initial state
-    db.candidates = JSON.parse(JSON.stringify(initialCandidates));
-    db.users = JSON.parse(JSON.stringify(initialUsers));
+    
+    // To ensure the global db object is correctly updated, we'll modify the arrays in place.
+    const freshCandidates = JSON.parse(JSON.stringify(initialCandidates));
+    const freshUsers = JSON.parse(JSON.stringify(initialUsers));
+    const freshPositions = JSON.parse(JSON.stringify(initialPositions));
+
+    // Clear and refill candidates
+    db.candidates.length = 0;
+    db.candidates.push(...freshCandidates);
+
+    // Clear and refill users
+    db.users.length = 0;
+    db.users.push(...freshUsers);
+
+    // Clear and refill positions
+    db.positions.length = 0;
+    db.positions.push(...freshPositions);
+
+    // Reset election settings
     db.electionSettings = {
         ...initialElectionSettings,
         start_date: new Date(initialElectionSettings.start_date),
