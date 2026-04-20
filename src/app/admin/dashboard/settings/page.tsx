@@ -67,6 +67,7 @@ export default function SettingsPage() {
   const [positions, setPositions] = useState<Position[]>([]);
   const [isResetAlertOpen, setIsResetAlertOpen] = useState(false);
   const [electionStatus, setElectionStatus] = useState('');
+  const [isMounted, setIsMounted] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof settingsSchema>>({
@@ -84,6 +85,12 @@ export default function SettingsPage() {
   });
 
   useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isMounted) return;
+
     async function fetchData() {
       const [settingsData, positionsData] = await Promise.all([
         getElectionSettings(),
@@ -107,7 +114,7 @@ export default function SettingsPage() {
       setElectionStatus(status);
     }
     fetchData();
-  }, [form]);
+  }, [isMounted, form]);
 
   async function onSettingsSubmit(data: z.infer<typeof settingsSchema>) {
     if (!election) return;
@@ -136,6 +143,10 @@ export default function SettingsPage() {
     await resetElection();
     setIsResetAlertOpen(false);
     toast({ title: 'Election Reset', description: 'All votes and voter statuses have been cleared.' });
+  }
+  
+  if (!isMounted) {
+    return null;
   }
 
   return (
