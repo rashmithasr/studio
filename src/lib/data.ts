@@ -31,7 +31,7 @@ const initialCandidates: Candidate[] = [
     position: 'Vice President',
     manifesto:
       'As Vice President, I will support the President in all initiatives and lead efforts to enhance our campus clubs and organizations. More funding, more support, more fun!',
-    photo_url: PlaceHolderImages.find(p => p.id === 'candidate-nikhil')?.imageUrl || '',
+    photo_url: 'https://images.unsplash.com/photo-1615109398623-88346a601842?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
     votes: 0,
     lastVoteAt: null,
     is_active: true,
@@ -52,7 +52,7 @@ const initialCandidates: Candidate[] = [
     name: 'Adhithya',
     position: 'Secretary',
     manifesto: 'I will manage our budget with utmost responsibility. My goal is to find new funding opportunities for student projects and ensure every dollar is accounted for.',
-    photo_url: PlaceHolderImages.find(p => p.id === 'candidate-adhithya')?.imageUrl || '',
+    photo_url: 'https://images.unsplash.com/photo-1564564321837-a57b7070ac4f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
     votes: 0,
     lastVoteAt: null,
     is_active: true,
@@ -149,8 +149,8 @@ const initialPositions: Position[] = [
 const initialElectionSettings: Election = {
   id: 'election-1',
   title: 'General Election',
-  start_date: new Date('2025-01-01T09:00:00'),
-  end_date: new Date('2025-01-07T17:00:00'),
+  start_date: new Date('2026-04-01T09:00:00'),
+  end_date: new Date('2026-06-23T17:00:00'),
   is_active: true,
 };
 
