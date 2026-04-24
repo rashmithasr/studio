@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { format } from 'date-fns';
-import { Calendar as CalendarIcon, Plus, Trash2, AlertTriangle } from 'lucide-react';
+import { Calendar as CalendarIcon, Plus, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -39,19 +39,8 @@ import {
   getPositions,
   addPosition,
   deletePosition,
-  resetElection,
 } from '@/lib/data';
 import type { Election, Position } from '@/lib/types';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-  } from '@/components/ui/alert-dialog';
 
 const settingsSchema = z.object({
   title: z.string().min(5, 'Title must be at least 5 characters.'),
@@ -67,7 +56,6 @@ export default function SettingsPage() {
   const router = useRouter();
   const [election, setElection] = useState<Election | null>(null);
   const [positions, setPositions] = useState<Position[]>([]);
-  const [isResetAlertOpen, setIsResetAlertOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const { toast } = useToast();
 
@@ -129,13 +117,6 @@ export default function SettingsPage() {
     await deletePosition(positionId);
     setPositions(positions.filter(p => p.id !== positionId));
     toast({ title: 'Success!', description: 'Position deleted.' });
-  }
-
-  async function handleResetElection() {
-    await resetElection();
-    setIsResetAlertOpen(false);
-    toast({ title: 'Election Reset', description: 'All votes and voter statuses have been cleared.' });
-    router.refresh();
   }
   
   if (!isMounted) {
@@ -305,44 +286,7 @@ export default function SettingsPage() {
             </div>
         </CardContent>
       </Card>
-      
-      <Card className="border-destructive">
-        <CardHeader>
-          <CardTitle className="text-destructive">Danger Zone</CardTitle>
-          <CardDescription>
-            These actions are irreversible. Please proceed with caution.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="font-semibold">Reset Election Data</h3>
-              <p className="text-sm text-muted-foreground">This will reset all vote counts, clear the "has voted" status for all students, and reset election settings to their default values.</p>
-            </div>
-            <Button variant="destructive" onClick={() => setIsResetAlertOpen(true)}>
-                <AlertTriangle className="mr-2 h-4 w-4"/> Reset Election
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
     </div>
-
-    <AlertDialog open={isResetAlertOpen} onOpenChange={setIsResetAlertOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This action cannot be undone. This will permanently reset all election data, including vote counts and student voting history.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleResetElection} className="bg-destructive hover:bg-destructive/90">
-              Yes, reset election
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </>
   );
 }

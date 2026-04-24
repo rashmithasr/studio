@@ -18,6 +18,7 @@ import {
   BarChart3,
   Settings,
   LogOut,
+  RefreshCw,
 } from 'lucide-react';
 
 export function AdminSidebar() {
@@ -38,6 +39,11 @@ export function AdminSidebar() {
       href: '/admin/dashboard/results',
       label: 'Results',
       icon: BarChart3,
+    },
+    {
+      href: '/admin/dashboard/reset',
+      label: 'Reset',
+      icon: RefreshCw,
     },
     {
       href: '/admin/dashboard/settings',
