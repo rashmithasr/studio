@@ -31,7 +31,7 @@ const initialCandidates: Candidate[] = [
     position: 'Vice President',
     manifesto:
       'As Vice President, I will support the President in all initiatives and lead efforts to enhance our campus clubs and organizations. More funding, more support, more fun!',
-    photo_url: 'https://images.unsplash.com/photo-1628890923662-2cb23c2a0abb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
+    photo_url: 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
     votes: 0,
     lastVoteAt: null,
     is_active: true,
@@ -307,13 +307,16 @@ export const registerStudent = async (newStudentData: {name: string, student_id:
 
 export const resetElection = async (): Promise<{ success: boolean }> => {
   if (globalWithDb.__mock_db__) {
-    globalWithDb.__mock_db__.candidates = JSON.parse(JSON.stringify(initialCandidates));
-    globalWithDb.__mock_db__.users = JSON.parse(JSON.stringify(initialUsers));
-    globalWithDb.__mock_db__.positions = JSON.parse(JSON.stringify(initialPositions));
-    globalWithDb.__mock_db__.electionSettings = {
-      ...initialElectionSettings,
-      start_date: new Date(initialElectionSettings.start_date),
-      end_date: new Date(initialElectionSettings.end_date),
+    // A more reliable way to reset the mock database
+    globalWithDb.__mock_db__ = {
+      candidates: JSON.parse(JSON.stringify(initialCandidates)),
+      users: JSON.parse(JSON.stringify(initialUsers)),
+      positions: JSON.parse(JSON.stringify(initialPositions)),
+      electionSettings: { 
+          ...JSON.parse(JSON.stringify(initialElectionSettings)),
+          start_date: new Date(initialElectionSettings.start_date),
+          end_date: new Date(initialElectionSettings.end_date)
+      }
     };
   }
   return Promise.resolve({ success: true });
