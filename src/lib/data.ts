@@ -31,7 +31,7 @@ const initialCandidates: Candidate[] = [
     position: 'Vice President',
     manifesto:
       'As Vice President, I will support the President in all initiatives and lead efforts to enhance our campus clubs and organizations. More funding, more support, more fun!',
-    photo_url: 'https://images.unsplash.com/photo-1564564321837-a57b7070ac4f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
+    photo_url: PlaceHolderImages.find(p => p.id === 'candidate-nikhil')?.imageUrl || '',
     votes: 0,
     lastVoteAt: null,
     is_active: true,
@@ -52,7 +52,7 @@ const initialCandidates: Candidate[] = [
     name: 'Adhithya',
     position: 'Secretary',
     manifesto: 'I will manage our budget with utmost responsibility. My goal is to find new funding opportunities for student projects and ensure every dollar is accounted for.',
-    photo_url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
+    photo_url: PlaceHolderImages.find(p => p.id === 'candidate-adhithya')?.imageUrl || '',
     votes: 0,
     lastVoteAt: null,
     is_active: true,
@@ -302,15 +302,30 @@ export const registerStudent = async (newStudentData: {name: string, student_id:
 };
 
 export const resetElection = async (): Promise<{ success: boolean }> => {
-    // Reset the data back to the initial state by re-initializing the properties of our mock DB.
-    db.candidates = JSON.parse(JSON.stringify(initialCandidates));
-    db.users = JSON.parse(JSON.stringify(initialUsers));
-    db.positions = JSON.parse(JSON.stringify(initialPositions));
-    db.electionSettings = { 
+    // This function now robustly resets the mock database by clearing the existing arrays
+    // and refilling them with the original, unmodified data. This avoids any caching
+    // or reference issues in the Next.js development environment.
+    const freshCandidates = JSON.parse(JSON.stringify(initialCandidates));
+    const freshUsers = JSON.parse(JSON.stringify(initialUsers));
+    const freshPositions = JSON.parse(JSON.stringify(initialPositions));
+    const freshSettings = { 
         ...initialElectionSettings,
         start_date: new Date(initialElectionSettings.start_date),
         end_date: new Date(initialElectionSettings.end_date)
     };
+
+    // Clear existing data from the arrays referenced by `db`
+    db.candidates.length = 0;
+    db.users.length = 0;
+    db.positions.length = 0;
+
+    // Push fresh data into the same arrays
+    db.candidates.push(...freshCandidates);
+    db.users.push(...freshUsers);
+    db.positions.push(...freshPositions);
+
+    // Overwrite the properties of the settings object
+    Object.assign(db.electionSettings, freshSettings);
     
     return Promise.resolve({ success: true });
 };
