@@ -31,7 +31,7 @@ const initialCandidates: Candidate[] = [
     position: 'Vice President',
     manifesto:
       'As Vice President, I will support the President in all initiatives and lead efforts to enhance our campus clubs and organizations. More funding, more support, more fun!',
-    photo_url: 'https://images.unsplash.com/photo-1564564321837-a57b7070ac4f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
+    photo_url: 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
     votes: 0,
     lastVoteAt: null,
     is_active: true,
@@ -182,19 +182,17 @@ if (!globalWithDb.__mock_db__) {
   globalWithDb.__mock_db__ = getInitialDbState();
 }
 
-const db = globalWithDb.__mock_db__;
-
 // Mock API Functions
 export const getCandidates = async (): Promise<Candidate[]> => {
-  return Promise.resolve(db.candidates);
+  return Promise.resolve(globalWithDb.__mock_db__!.candidates);
 };
 
 export const getActiveCandidates = async (): Promise<Candidate[]> => {
-  return Promise.resolve(db.candidates.filter(c => c.is_active));
+  return Promise.resolve(globalWithDb.__mock_db__!.candidates.filter(c => c.is_active));
 };
 
 export const updateCandidate = async (updatedCandidate: Candidate): Promise<Candidate> => {
-  db.candidates = db.candidates.map(c => c.id === updatedCandidate.id ? updatedCandidate : c);
+  globalWithDb.__mock_db__!.candidates = globalWithDb.__mock_db__!.candidates.map(c => c.id === updatedCandidate.id ? updatedCandidate : c);
   return Promise.resolve(updatedCandidate);
 };
 
@@ -205,17 +203,17 @@ export const addCandidate = async (newCandidate: Omit<Candidate, 'id' | 'votes' 
     votes: 0,
     lastVoteAt: null,
   };
-  db.candidates.push(candidate);
+  globalWithDb.__mock_db__!.candidates.push(candidate);
   return Promise.resolve(candidate);
 };
 
 export const deleteCandidate = async (candidateId: string): Promise<{ success: boolean }> => {
-  db.candidates = db.candidates.filter(c => c.id !== candidateId);
+  globalWithDb.__mock_db__!.candidates = globalWithDb.__mock_db__!.candidates.filter(c => c.id !== candidateId);
   return Promise.resolve({ success: true });
 };
 
 export const getPositions = async (): Promise<Position[]> => {
-  return Promise.resolve(db.positions);
+  return Promise.resolve(globalWithDb.__mock_db__!.positions);
 };
 
 export const addPosition = async(newPosition: Omit<Position, 'id'>): Promise<Position> => {
@@ -223,12 +221,12 @@ export const addPosition = async(newPosition: Omit<Position, 'id'>): Promise<Pos
         ...newPosition,
         id: `pos-${Date.now()}`,
     };
-    db.positions.push(position);
+    globalWithDb.__mock_db__!.positions.push(position);
     return Promise.resolve(position);
 }
 
 export const deletePosition = async(positionId: string): Promise<{ success: boolean }> => {
-    db.positions = db.positions.filter(p => p.id !== positionId);
+    globalWithDb.__mock_db__!.positions = globalWithDb.__mock_db__!.positions.filter(p => p.id !== positionId);
     return Promise.resolve({ success: true });
 }
 
@@ -236,19 +234,19 @@ export const deletePosition = async(positionId: string): Promise<{ success: bool
 export const getElectionSettings = async (): Promise<Election> => {
     // Dates can be stringified, so we re-hydrate them to be safe.
     return Promise.resolve({
-        ...db.electionSettings,
-        start_date: new Date(db.electionSettings.start_date),
-        end_date: new Date(db.electionSettings.end_date)
+        ...globalWithDb.__mock_db__!.electionSettings,
+        start_date: new Date(globalWithDb.__mock_db__!.electionSettings.start_date),
+        end_date: new Date(globalWithDb.__mock_db__!.electionSettings.end_date)
     });
 }
 
 export const updateElectionSettings = async (settings: Election): Promise<Election> => {
-    db.electionSettings = settings;
-    return Promise.resolve(db.electionSettings);
+    globalWithDb.__mock_db__!.electionSettings = settings;
+    return Promise.resolve(globalWithDb.__mock_db__!.electionSettings);
 }
 
 export const castVote = async (studentId: string, candidateIds: string[]): Promise<{ success: boolean, message?: string }> => {
-    const user = db.users.find(u => u.student_id === studentId);
+    const user = globalWithDb.__mock_db__!.users.find(u => u.student_id === studentId);
     if (!user) {
       return Promise.resolve({ success: false, message: 'Student not found.' });
     }
@@ -258,14 +256,14 @@ export const castVote = async (studentId: string, candidateIds: string[]): Promi
   
     // In a real app, we'd do this in a transaction
     candidateIds.forEach(candidateId => {
-        const candidate = db.candidates.find(c => c.id === candidateId);
+        const candidate = globalWithDb.__mock_db__!.candidates.find(c => c.id === candidateId);
         if (candidate) {
           candidate.votes += 1;
           candidate.lastVoteAt = new Date();
         }
     });
     
-    const userToUpdate = db.users.find(u => u.id === user.id);
+    const userToUpdate = globalWithDb.__mock_db__!.users.find(u => u.id === user.id);
     if (userToUpdate) {
         userToUpdate.has_voted = true;
     }
@@ -274,19 +272,19 @@ export const castVote = async (studentId: string, candidateIds: string[]): Promi
   };
 
 export const getStudent = async (studentId: string): Promise<User | undefined> => {
-  return Promise.resolve(db.users.find(u => u.student_id === studentId && u.role === 'student'));
+  return Promise.resolve(globalWithDb.__mock_db__!.users.find(u => u.student_id === studentId && u.role === 'student'));
 }
 
 export const getTotalRegisteredVoters = async (): Promise<number> => {
-    return Promise.resolve(db.users.filter(u => u.role === 'student').length);
+    return Promise.resolve(globalWithDb.__mock_db__!.users.filter(u => u.role === 'student').length);
 };
 
 export const getVotedStudentCount = async (): Promise<number> => {
-    return Promise.resolve(db.users.filter(u => u.role === 'student' && u.has_voted).length);
+    return Promise.resolve(globalWithDb.__mock_db__!.users.filter(u => u.role === 'student' && u.has_voted).length);
 };
 
 export const registerStudent = async (newStudentData: {name: string, student_id: string, password?: string}): Promise<User> => {
-    const student = db.users.find(u => u.student_id === newStudentData.student_id && u.role === 'student');
+    const student = globalWithDb.__mock_db__!.users.find(u => u.student_id === newStudentData.student_id && u.role === 'student');
 
     if (!student) {
         throw new Error('This Student ID is not eligible for this election.');
@@ -309,8 +307,6 @@ export const registerStudent = async (newStudentData: {name: string, student_id:
 };
 
 export const resetElection = async (): Promise<{ success: boolean }> => {
-  if (globalWithDb.__mock_db__) {
-    globalWithDb.__mock_db__ = getInitialDbState();
-  }
+  globalWithDb.__mock_db__ = getInitialDbState();
   return Promise.resolve({ success: true });
 };
