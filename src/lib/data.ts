@@ -290,7 +290,7 @@ export const registerStudent = async (newStudentData: {name: string, student_id:
     }
 
     if (student.has_voted) {
-        throw new Error('You have already cast your vote');
+        throw new Error('you have already cast your vote');
     }
 
     if(student.has_registered) {

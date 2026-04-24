@@ -68,7 +68,6 @@ export default function SettingsPage() {
   const [election, setElection] = useState<Election | null>(null);
   const [positions, setPositions] = useState<Position[]>([]);
   const [isResetAlertOpen, setIsResetAlertOpen] = useState(false);
-  const [electionStatus, setElectionStatus] = useState('');
   const [isMounted, setIsMounted] = useState(false);
   const { toast } = useToast();
 
@@ -105,18 +104,9 @@ export default function SettingsPage() {
         start_date: new Date(settingsData.start_date),
         end_date: new Date(settingsData.end_date),
       });
-
-      const now = new Date();
-      const status =
-        now < settingsData.start_date
-          ? 'Upcoming'
-          : now > settingsData.end_date
-          ? 'Finished'
-          : 'Active';
-      setElectionStatus(status);
     }
     fetchData();
-  }, [isMounted, form]);
+  }, [isMounted, form, router]);
 
   async function onSettingsSubmit(data: z.infer<typeof settingsSchema>) {
     if (!election) return;
