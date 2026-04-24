@@ -31,7 +31,7 @@ const initialCandidates: Candidate[] = [
     position: 'Vice President',
     manifesto:
       'As Vice President, I will support the President in all initiatives and lead efforts to enhance our campus clubs and organizations. More funding, more support, more fun!',
-    photo_url: 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
+    photo_url: 'https://images.unsplash.com/photo-1564564321837-a57b7070ac4f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
     votes: 0,
     lastVoteAt: null,
     is_active: true,
@@ -166,17 +166,20 @@ const globalWithDb = globalThis as typeof globalThis & {
     }
 };
 
-if (!globalWithDb.__mock_db__) {
-  globalWithDb.__mock_db__ = {
+const getInitialDbState = () => ({
     candidates: JSON.parse(JSON.stringify(initialCandidates)),
     users: JSON.parse(JSON.stringify(initialUsers)),
     positions: JSON.parse(JSON.stringify(initialPositions)),
     electionSettings: { 
-        ...initialElectionSettings,
+        ...JSON.parse(JSON.stringify(initialElectionSettings)),
         start_date: new Date(initialElectionSettings.start_date),
         end_date: new Date(initialElectionSettings.end_date)
     }
-  };
+});
+
+
+if (!globalWithDb.__mock_db__) {
+  globalWithDb.__mock_db__ = getInitialDbState();
 }
 
 const db = globalWithDb.__mock_db__;
@@ -288,7 +291,7 @@ export const registerStudent = async (newStudentData: {name: string, student_id:
     if (!student) {
         throw new Error('This Student ID is not eligible for this election.');
     }
-
+    
     if (student.has_voted) {
         throw new Error('you have already cast your vote');
     }
@@ -307,17 +310,7 @@ export const registerStudent = async (newStudentData: {name: string, student_id:
 
 export const resetElection = async (): Promise<{ success: boolean }> => {
   if (globalWithDb.__mock_db__) {
-    // A more reliable way to reset the mock database
-    globalWithDb.__mock_db__ = {
-      candidates: JSON.parse(JSON.stringify(initialCandidates)),
-      users: JSON.parse(JSON.stringify(initialUsers)),
-      positions: JSON.parse(JSON.stringify(initialPositions)),
-      electionSettings: { 
-          ...JSON.parse(JSON.stringify(initialElectionSettings)),
-          start_date: new Date(initialElectionSettings.start_date),
-          end_date: new Date(initialElectionSettings.end_date)
-      }
-    };
+    globalWithDb.__mock_db__ = getInitialDbState();
   }
   return Promise.resolve({ success: true });
 };
