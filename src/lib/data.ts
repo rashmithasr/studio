@@ -31,7 +31,7 @@ const initialCandidates: Candidate[] = [
     position: 'Vice President',
     manifesto:
       'As Vice President, I will support the President in all initiatives and lead efforts to enhance our campus clubs and organizations. More funding, more support, more fun!',
-    photo_url: PlaceHolderImages.find(p => p.id === 'candidate-nikhil')?.imageUrl || '',
+    photo_url: 'https://images.unsplash.com/photo-1628890923662-2cb23c2a0abb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
     votes: 0,
     lastVoteAt: null,
     is_active: true,
@@ -289,8 +289,12 @@ export const registerStudent = async (newStudentData: {name: string, student_id:
         throw new Error('This Student ID is not eligible for this election.');
     }
 
+    if (student.has_voted) {
+        throw new Error('You have already cast your vote');
+    }
+
     if(student.has_registered) {
-        throw new Error('You have already registered.');
+        throw new Error('You have already registered. Please log in instead.');
     }
 
     if (student.name.trim().toLowerCase() !== newStudentData.name.trim().toLowerCase()) {
@@ -302,30 +306,15 @@ export const registerStudent = async (newStudentData: {name: string, student_id:
 };
 
 export const resetElection = async (): Promise<{ success: boolean }> => {
-    // This function now robustly resets the mock database by clearing the existing arrays
-    // and refilling them with the original, unmodified data. This avoids any caching
-    // or reference issues in the Next.js development environment.
-    const freshCandidates = JSON.parse(JSON.stringify(initialCandidates));
-    const freshUsers = JSON.parse(JSON.stringify(initialUsers));
-    const freshPositions = JSON.parse(JSON.stringify(initialPositions));
-    const freshSettings = { 
-        ...initialElectionSettings,
-        start_date: new Date(initialElectionSettings.start_date),
-        end_date: new Date(initialElectionSettings.end_date)
+  if (globalWithDb.__mock_db__) {
+    globalWithDb.__mock_db__.candidates = JSON.parse(JSON.stringify(initialCandidates));
+    globalWithDb.__mock_db__.users = JSON.parse(JSON.stringify(initialUsers));
+    globalWithDb.__mock_db__.positions = JSON.parse(JSON.stringify(initialPositions));
+    globalWithDb.__mock_db__.electionSettings = {
+      ...initialElectionSettings,
+      start_date: new Date(initialElectionSettings.start_date),
+      end_date: new Date(initialElectionSettings.end_date),
     };
-
-    // Clear existing data from the arrays referenced by `db`
-    db.candidates.length = 0;
-    db.users.length = 0;
-    db.positions.length = 0;
-
-    // Push fresh data into the same arrays
-    db.candidates.push(...freshCandidates);
-    db.users.push(...freshUsers);
-    db.positions.push(...freshPositions);
-
-    // Overwrite the properties of the settings object
-    Object.assign(db.electionSettings, freshSettings);
-    
-    return Promise.resolve({ success: true });
+  }
+  return Promise.resolve({ success: true });
 };
