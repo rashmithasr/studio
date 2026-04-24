@@ -11,7 +11,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { resetElection } from '@/lib/data';
+import { resetElectionAction } from './actions';
 import { AlertTriangle } from 'lucide-react';
 import {
     AlertDialog,
@@ -30,7 +30,7 @@ export default function ResetPage() {
   const { toast } = useToast();
   
   async function handleResetElection() {
-    await resetElection();
+    await resetElectionAction();
     setIsResetAlertOpen(false);
     toast({ title: 'Election Reset', description: 'All votes and voter statuses have been cleared.' });
     router.push('/admin/dashboard');
